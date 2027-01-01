@@ -7,31 +7,44 @@ current rules and implementation of the game works as follows.
 ### Teams and turns
 
 - Two teams, Red and Green, each have **10 shared pieces** and **1–3 players**. Seats can be human or computer-controlled.
+- Teams can choose distinct piece colors from red, green, blue, purple, orange and pink.
 - Players alternate between teams. Each player takes their own turn, but moves their team’s shared pieces.
+- On the first round, each player takes up to three consecutive turns. Rolling a 1 ends that player's opening turns after the current turn. Later rounds have one turn per player.
 - Each turn begins with one roll. Players must use all their roll values; if they cannot, the turn is forfeited and its moves are undone. A cape earned during the turn is retained.
+
+### Remote play
+
+- Start the server with `npm start` and share the room link. The creator sets the number of seats before players claim them and starts once the teams have equal numbers of players. Unclaimed seats are controlled by computers.
+- Each player claims one seat using their own browser and can change only their own name. The first player to claim a seat on each team becomes its leader. Leaders can transfer leadership to a human teammate, change a claimed teammate between human and computer control, and choose their team color.
+- Players can request computer-controlled seats after the game starts. One request for each team is needed, and both team leaders must approve. Joining closes once either team has launched all ten pieces. New players inherit the seat's progress.
+- A human player's device plays a warning after two minutes on their turn. After five minutes, the turn is forfeited unless the leader has switched the seat to computer control. Browser sound requires interaction and may be muted.
+- Seat ownership is stored in a browser cookie; clearing it or using a different browser loses access to that seat. Rooms and games are kept in server memory and are lost when the server restarts. Use HTTPS for remote play.
 
 ### Dice and entry
 
 - Two sticks each show **0–3**. Add their values; two zeros count as **12**.
 - Rolling **1, 5, 6, or 12** earns another roll. Each capture also earns another roll.
+- Before earning a cape, three 5s rolled in the same turn become one 1, which grants a cape but does not itself grant an extra roll.
 - A player must roll a **1** to earn their cape before they can move.
 - Once they have a cape, a **1 or 5** can bring a piece onto the board.
 - Every teammate must launch at least one previously unlaunched piece. The game reserves pieces as necessary to make this possible.
 
 ### Outer track and captures
 
-- Pieces move forward by the value of the roll. ✕ squares are safe.
+- Pieces move forward by the value of the roll. ✕ squares are safe and can be shared by both teams.
 - Outside safe squares, two or more opposing pieces block a landing.
-- Until a team has launched all 10 pieces, it can share a square with an opponent but cannot capture them.
+- Until a team has launched all 10 pieces, it cannot land on an opponent outside safe squares.
 - Once all 10 have launched, landing on a lone opponent on an unsafe square sends that piece back to start. A previously launched piece remains marked as launched when sent back.
 - A player’s first capture earns that player a **bow**. Without one, their pieces continue looping rather than entering the inner path.
+- Entry into the spiral from the outer track requires an exact roll. A piece 2 steps away can enter with a 2, not a 3; a roll cannot split its steps between pieces.
 
 ### Inner path
 
 - A player with a bow can move eligible pieces into the inner path. Pieces collect and form groups in this order: **4, 2, 2, 1, 1**.
 - A group moves **roll ÷ group size** squares, so the roll must be divisible by the group’s size.
+- A pair can also use two 1s to move 1 square, or two 5s to move 5 squares.
 - On the contested stem, equal-sized groups capture by landing exactly on one another. A larger group captures a smaller one by landing on or passing it.
-- A smaller group cannot pass a larger opposing group, but it can share its square. If the larger group then moves away, the smaller group is captured.
+- A smaller group cannot pass a larger opposing group, but it can share its square. It must stop there until its team’s next turn. If the larger group moves away first, the smaller group is captured.
 - Captured group pieces return to start. The U-shaped part of the inner path is safe.
 
 ### Winning
