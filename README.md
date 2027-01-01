@@ -20,9 +20,9 @@ current rules and implementation of the game works as follows.
 
 ### Outer track and captures
 
-- Pieces move forward by the value of the roll. ✕ squares are safe.
+- Pieces move forward by the value of the roll. ✕ squares are safe and can be shared by both teams.
 - Outside safe squares, two or more opposing pieces block a landing.
-- Until a team has launched all 10 pieces, it can share a square with an opponent but cannot capture them.
+- Until a team has launched all 10 pieces, it cannot land on an opponent outside safe squares.
 - Once all 10 have launched, landing on a lone opponent on an unsafe square sends that piece back to start. A previously launched piece remains marked as launched when sent back.
 - A player’s first capture earns that player a **bow**. Without one, their pieces continue looping rather than entering the inner path.
 
@@ -30,8 +30,9 @@ current rules and implementation of the game works as follows.
 
 - A player with a bow can move eligible pieces into the inner path. Pieces collect and form groups in this order: **4, 2, 2, 1, 1**.
 - A group moves **roll ÷ group size** squares, so the roll must be divisible by the group’s size.
+- A pair can also use two 1s to move 1 square, or two 5s to move 5 squares.
 - On the contested stem, equal-sized groups capture by landing exactly on one another. A larger group captures a smaller one by landing on or passing it.
-- A smaller group cannot pass a larger opposing group, but it can share its square. If the larger group then moves away, the smaller group is captured.
+- A smaller group cannot pass a larger opposing group, but it can share its square. It must stop there until its team’s next turn. If the larger group moves away first, the smaller group is captured.
 - Captured group pieces return to start. The U-shaped part of the inner path is safe.
 
 ### Winning

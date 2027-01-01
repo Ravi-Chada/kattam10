@@ -72,9 +72,9 @@ h1{font-size:32px;font-weight:800;color:#f2d479;letter-spacing:.14em;text-shadow
 <dialog id="rules" style="max-width:520px;background:var(--board);color:var(--ink)">
 <p><b>Dice.</b> Faces 0–3. Two blanks = 12. Rolling 1, 5, 6 or 12 rolls again; each kill adds a roll. Use every roll or the turn is forfeited.</p>
 <p><b>Start.</b> Roll a 1 to earn your cape 🦸. Then a 1 or 5 can bring a piece in. A striped piece has been launched, even if it is back at start. Each teammate must launch at least one of the 10.</p>
-<p><b>Track.</b> ✕ squares are safe. Two or more allies elsewhere block opponents from landing. Once all 10 of your team’s pieces have been launched, land on a lone opponent to send it back to start. Until then you share the square.</p>
+<p><b>Track.</b> ✕ squares are safe and can be shared. Elsewhere, two or more allies block opponents from landing. Once all 10 of your team’s pieces have been launched, land on a lone opponent to send it back to start. Until then you cannot land on it.</p>
 <p><b>Soldier 🏹.</b> After your first kill you get a bow and arrow, and your moves can enter the spiral and move inner groups. Without it, pieces keep looping.</p>
-<p><b>Inner path.</b> Groups launch as 4, 2, 2, 1, 1. A group of N moves roll ÷ N boxes. Groups start on the first inner box, past the ✕. On the stem, equal groups kill on exact landing. A smaller group cannot pass a larger one but may share its box; if the larger group then moves off, the smaller one dies. Larger groups also kill by landing or passing. The U is safe. Finishing needs an exact roll.</p>
+<p><b>Inner path.</b> Groups launch as 4, 2, 2, 1, 1. A group of N moves roll ÷ N boxes. A pair can also use two 1s (1 box) or two 5s (5 boxes). Groups start on the first inner box, past the ✕. On the stem, equal groups kill on exact landing. A smaller group cannot pass a larger one but may share its box. It must stop there until its team’s next turn; if the larger group moves off first, the smaller one dies. Larger groups also kill by landing or passing. The U is safe. Finishing needs an exact roll.</p>
 <button onclick="rules.close()">Close</button></dialog>
 <script>
 const $=id=>document.getElementById(id),WAVES=[4,2,2,1,1],NAME=['Red','Green'],COL=['var(--a)','var(--b)'];
@@ -97,20 +97,25 @@ function newGame(){G={log:[],cur:null,tn:[...NAME],turn:0,pool:[],rolls:1,dice:n
 teams:[0,1].map(()=>({pos:Array(10).fill(-1),out:Array(10).fill(false),groups:[],queue:[...WAVES]}))};begin()}
 // pos: -1 start, 0..59 outer, 'c' spiral, 'g' in group, 'f' finished
 function begin(){hist=[];sel=null;start=clone(G);render();if(player().kind!='Human')setTimeout(bot,pace(),G)}
-function next(){if(G.cur!=null){G.log[G.cur].left=[...G.pool];G.cur=null}G.turn=(G.turn+1)%G.players.length;G.pool=[];G.rolls=1;G.dice=null;begin()}
-function launch(S,t){const T=S.teams[t];while(T.queue.length){const c=T.pos.map((p,i)=>p=='c'?i:-1).filter(i=>i>=0),n=T.queue[0];if(c.length<n)return;T.queue.shift();const ids=c.slice(0,n);ids.forEach(i=>T.pos[i]='g');T.groups.push({ids,d:1})}}
+function next(){if(G.cur!=null){G.log[G.cur].left=[...G.pool];G.cur=null}G.teams.forEach(T=>T.groups.forEach(g=>delete g.wait));G.turn=(G.turn+1)%G.players.length;G.pool=[];G.rolls=1;G.dice=null;begin()}
+function launch(S,t){const T=S.teams[t];while(T.queue.length){const c=T.pos.map((p,i)=>p=='c'?i:-1).filter(i=>i>=0),n=T.queue[0];if(c.length<n)return;T.queue.shift();const ids=c.slice(0,n);ids.forEach(i=>T.pos[i]='g');const g={ids,d:1};T.groups.push(g);hold(S,t,g)}}
+// a group sharing a stem box with a larger opposing group must stay until its team's next turn
+function hold(S,t,g){if(g.d<=5&&S.teams[1-t].groups.some(e=>e.d==g.d&&e.ids.length>g.ids.length))g.wait=true}
 // all legal moves for one roll value
 function moves(S,r){const P=S.players[S.turn],t=P.team,T=S.teams[t],out=[],seen={};if(!P.cape)return out;
-const open=c=>safe(c)||S.teams[1-t].pos.filter(p=>typeof p=='number'&&p>=0&&key(outer(1-t,p))==key(c)).length<2;
+// unsafe squares: an opponent can only be landed on to kill it, and a pair blocks
+const open=c=>safe(c)||S.teams[1-t].pos.filter(p=>typeof p=='number'&&p>=0&&key(outer(1-t,p))==key(c)).length<(T.out.every(Boolean)?2:1);
 T.pos.forEach((p,i)=>{const id=p<0?p+':'+T.out[i]:p;if(typeof p!='number'||seen[id])return;seen[id]=1;let to;
 if(p<0){if(r!=1&&r!=5)return;if(!T.out[i]&&P.launched&&T.out.filter(x=>!x).length<=S.players.filter(q=>q.team==t&&!q.launched).length)return;to=0}else{to=p+r;if(to>=60)to=P.spear?'c':to-48}
 if(to=='c'||open(outer(t,to)))out.push({r,i,from:p,to,out:T.out[i]})});
-if(P.spear)T.groups.forEach((g,k)=>{const n=g.ids.length;const to=g.d+r/n,blocked=S.teams[1-t].groups.some(e=>e.ids.length>n&&e.d>=1&&e.d<=5&&g.d<e.d&&to>e.d);if(r%n==0&&to<=18&&!blocked)out.push({r,g:k,from:g.d,to:g.d+r/n})});return out}
+if(P.spear)T.groups.forEach((g,k)=>{if(g.wait)return;const n=g.ids.length,step=(d,double)=>{const to=g.d+d,blocked=S.teams[1-t].groups.some(e=>e.ids.length>n&&e.d>=1&&e.d<=5&&g.d<e.d&&to>e.d);if(to<=18&&!blocked)out.push({r,g:k,from:g.d,to,double})};
+if(r%n==0)step(r/n);if(n==2&&(r==1||r==5)&&S.pool.filter(v=>v==r).length>1)step(r,true)});return out}
 function apply(S,m){const P=S.players[S.turn],t=P.team,T=S.teams[t],E=S.teams[1-t];let k=0;
-S.pool.splice(S.pool.indexOf(m.r),1);
+for(let u=m.double?2:1;u--;)S.pool.splice(S.pool.indexOf(m.r),1);
 if(m.g===undefined){if(m.from<0&&!T.out[m.i]){T.out[m.i]=true;P.launched=true}T.pos[m.i]=m.to;if(m.to!=='c'){const c=outer(t,m.to);if(!safe(c)){const v=E.pos.findIndex(p=>typeof p=='number'&&p>=0&&key(outer(1-t,p))==key(c));if(v>=0&&T.out.every(Boolean)){E.pos[v]=-1;k=1}}}}
 else{const g=T.groups[m.g],n=g.ids.length;g.d=m.to;
 E.groups=E.groups.filter(e=>{const z=e.ids.length,hit=e.d>=1&&e.d<=5&&((n==z&&m.to==e.d)||(n>z&&m.from<=e.d&&m.to>=e.d));if(!hit)return true;e.ids.forEach(i=>E.pos[i]=-1);E.queue.push(z);E.queue.sort((a,b)=>b-a);k++;return false});
+hold(S,t,g);
 if(m.to==18){g.ids.forEach(i=>T.pos[i]='f');T.groups.splice(m.g,1)}}
 if(k){P.spear=true;S.rolls+=k}launch(S,t);if(T.pos.every(p=>p=='f'))S.over=t;return k}
 function score(S,t){let v=0;for(const s of[0,1]){const T=S.teams[s];let x=T.out.filter(Boolean).length*25;T.pos.forEach(p=>x+=p=='f'?150:p=='c'?70:typeof p=='number'&&p>=0?12+p*.7:0);T.groups.forEach(g=>x+=g.ids.length*(75+g.d*3));v+=s==t?x:-x}
@@ -120,7 +125,7 @@ for(const c of mine){if(safe(c)||mine.filter(d=>key(d)==key(c)).length>1)continu
 // best sequence: prefers using more rolls, then score
 function plan(S,hard){let best={u:-1,v:-1e9},nodes=0;const t=S.players[S.turn].team;
 (function go(S,first,u){const ms=[...new Set(S.pool)].flatMap(r=>moves(S,r));if(!ms.length||nodes>(hard?4000:800)||S.over!=null){const v=score(S,t)-(hard?risk(S,t):0);if(u>best.u||(u==best.u&&v>best.v))best={u,v,m:first};return}
-for(const m of ms){nodes++;const c=clone(S);apply(c,m);go(c,first||m,u+1)}})(S,null,0);return best.m}
+for(const m of ms){nodes++;const c=clone(S);apply(c,m);go(c,first||m,u+(m.double?2:1))}})(S,null,0);return best.m}
 function roll(){if(!G.rolls||G.over!=null)return;const f=()=>Math.random()*4|0,a=f(),b=f(),r=a+b||12,P=player();G.dice=[a,b];G.rolls--;G.pool.push(r);if([1,5,6,12].includes(r))G.rolls++;
 if(r==1&&!P.cape){P.cape=true;start.players[G.turn].cape=true;P.fresh=true}if(G.cur==null){G.log=G.log.slice(-59);G.cur=G.log.push({n:P.name,t:P.team,r:[],left:null,notes:[]})-1}G.log[G.cur].r.push(r);if(P.fresh){log('cape');delete P.fresh}beep(300+r*30);hist=[];sel=null;render(true)}
 function play(m){hist.push(clone(G));const P=player(),k=apply(G,m);if(k)log('kill!');beep(k?900:520);sel=null;if(G.over!=null)log(NAME[G.over]+' team wins!');render()}
@@ -162,7 +167,7 @@ for(const {c,l} of Object.values(cells)){const n=Math.ceil(Math.sqrt(l.length)),
 const idOf=m=>t+':'+(m.g===undefined?'o'+m.from+(m.from<0&&m.out?'s':''):'g'+m.g);
 const targets=sel?all.filter(m=>idOf(m)==sel):[],used={};
 targets.forEach((m,j)=>{const c=m.g!==undefined?inner(t,m.to):m.to==='c'?[t?9:3,8]:outer(t,m.to),at=key(c),n=used[at]||0;used[at]=n+1;const x=c[0]+.5+n*.95,y=c[1]+.5;
-h+=`<circle cx="${x}" cy="${y}" r=".48" fill="#1d4ed8" stroke="#fff" stroke-width=".1"/><text x="${x}" y="${y}" style="fill:#fff">${m.r}</text>`;spots.unshift({x,y,id:'go:'+j})});
+h+=`<circle cx="${x}" cy="${y}" r=".48" fill="#1d4ed8" stroke="#fff" stroke-width=".1"/><text x="${x}" y="${y}" style="fill:#fff">${m.double?m.r+'+'+m.r:m.r}</text>`;spots.unshift({x,y,id:'go:'+j})});
 $('s').innerHTML=h;
 pick=id=>{if(id.startsWith('go:'))return play(targets[+id.slice(3)]);const ms=all.filter(m=>idOf(m)==id);if(!ms.length)return;if(ms.length==1)return play(ms[0]);sel=sel==id?null:id;render()};
 [0,1].forEach(k=>$('p'+k).innerHTML=G.players.map((P,i)=>P.team!=k?'':`<div class="pl${i==G.turn&&G.over==null?' on':''}${P.cape?' cape':''}${P.spear?' bow':''}" style="--c:${COL[k]}" title="${P.name}"><i>${avs[i]||initials(P.name)}</i><span>${P.name}${P.spear?' 🏹':''}</span></div>`).join(''));
