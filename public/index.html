@@ -1,0 +1,202 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kattam 10</title>
+<meta name="claude:search" content="Kattam 10 is a two-team race board game played with two stick dice. Play on one device with friends or against computer players. The board looks like a hand-drawn purple-ink grid.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap">
+<style>
+:root{--bg:#f3e9dc;--card:#fffaf3;--ink:#2d1b3d;--line:#d9c6ae;--board:#fffaf3;--a:#c8102e;--b:#0f9d63;--go:#6d28d9;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1220;--card:#281d31;--ink:#f4edf8;--line:#4a385a;--board:#281d31;--a:#ef4444;--b:#22c55e;--go:#8b5cf6}}
+:root[data-theme=dark]{--bg:#1a1220;--card:#281d31;--ink:#f4edf8;--line:#4a385a;--board:#281d31;--a:#ef4444;--b:#22c55e;--go:#8b5cf6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+h1{margin:0;padding:10px 14px 0;font:700 24px Georgia,serif;text-align:center}
+main{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-start;padding:10px}
+#stage{display:flex;gap:6px;align-items:center;justify-content:center;width:min(100%,780px)}#s{flex:1;min-width:0;max-width:620px;height:min(125vw,78vh);touch-action:none;cursor:grab;border-radius:12px;background:#fff8ea;border:6px solid #7b4a2d}
+aside{width:min(100%,350px);display:contents}
+.card,#play,details{width:min(100%,350px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+#side{display:flex;flex-direction:column;gap:10px;width:min(100%,350px)}#side>*{width:100%}
+@media(max-width:760px){#s{height:min(112vw,58vh)}#play{position:sticky;bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -6px 20px #0004}}
+@media(max-width:760px){#side{display:contents}}
+#who{margin:0;font-size:18px}#dice{display:flex;justify-content:center}#msg{margin:4px 0 0;font-size:13px;min-height:1.2em}
+input,button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:2px}
+button{cursor:pointer}button:disabled{opacity:.4}#ctl button:first-of-type,#go{background:var(--go);border-color:var(--go);color:#fff;font-weight:700;padding:11px 28px}
+summary{cursor:pointer;font-weight:700}#log{max-height:170px;overflow:auto;font-size:13px}
+.team{border-left:5px solid;padding:4px 8px;margin:6px 0}.team small{display:block;color:var(--ink)}
+.col{display:flex;flex-direction:column;gap:22px;width:74px;flex:none;align-items:center}
+.pl{position:relative;display:flex;flex-direction:column;align-items:center;font-size:11px;text-align:center;overflow-wrap:anywhere}
+.pl i{position:relative;z-index:1;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;font:700 17px system-ui;border:3px solid var(--card)}
+.pl.cape::before{content:"";position:absolute;top:18px;width:58px;height:40px;background:#b91c1c;clip-path:polygon(25% 0,75% 0,100% 100%,0 100%)}
+.pl.cape span{margin-top:14px;position:relative}.pl.bow i{border-color:#6b7f2a}
+.pl.on i{width:68px;height:68px;font-size:27px;box-shadow:0 0 0 4px #facc15,0 0 18px #facc15}.pl.on span{font-weight:700;font-size:13px}.pl.on.cape::before{top:30px;width:80px;height:54px}
+@media(max-width:500px){.col{width:52px}.pl i{width:36px;height:36px;font-size:14px}.pl.on i{width:50px;height:50px;font-size:21px}.pl.on.cape::before{width:52px;height:42px;top:24px}.pl.cape::before{width:46px}}
+#s text{font:700 .5px system-ui;text-anchor:middle;dominant-baseline:central;fill:#3b2352}
+main{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,620px) minmax(180px,260px);grid-template-areas:"r b g" "l l l";gap:8px;align-items:start}
+#sd0{grid-area:r}#sd1{grid-area:g}#s{grid-area:b;width:100%;height:min(125vw,76vh)}nav{grid-area:n;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.side{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--a);border-radius:12px;padding:8px;min-width:0}#sd1{border-top-color:var(--b)}
+.side .col{flex-direction:row;flex-wrap:wrap;width:auto;justify-content:center;gap:10px;min-height:96px}
+#play{width:100%;border:0;padding:4px 0;background:none;position:static;box-shadow:none;text-align:center}#dice svg{width:46%!important}
+.log{max-height:130px;overflow:auto;font-size:12px;border-top:1px solid var(--line);margin-top:6px}
+nav button{font-size:20px;width:46px;height:46px;padding:0}
+#slide{position:relative;width:230px;height:48px;border:1px solid var(--line);border-radius:24px;background:var(--card);display:flex;align-items:center;justify-content:center;padding-left:34px;font-size:13px;touch-action:none}
+#slide #knob{position:absolute;left:1px;top:0;border-radius:50%;background:var(--go);cursor:grab;touch-action:none}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:95vw}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"b b" "r g" "l l";gap:8px}#s{height:min(125vw,54vh)}}
+#lb{grid-area:l}#key{grid-area:k}.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;min-width:0}#lb .log{max-height:180px;border:0}.d{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px;vertical-align:middle;text-align:center;font:10px/14px system-ui;color:#000}s{opacity:.5}
+.side{display:flex;flex-direction:column}.side .log{order:1}
+nav{padding:6px 10px;position:relative;z-index:5}#key summary{cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:11px 12px}#key .box{position:absolute;right:10px;top:100%;line-height:1.9;box-shadow:0 8px 24px #0005}#key{width:auto;padding:0;border:0;background:none}
+#lb{width:auto;justify-self:stretch}
+/* royal theme, same in light and dark */
+:root:root:root{--bg:#3a0a18;--card:#4e1022;--ink:#f8ecc8;--line:#b8912f;--a:#e0243f;--b:#14a86b;--go:#8a6410;color-scheme:dark}
+body{background:radial-gradient(circle at 50% 0,#6e1a32,#2a0611 70%) fixed,#2a0611}
+h1,summary,#who,.team b,#go,#lb summary{font-family:Cinzel,Georgia,serif}
+h1{font-size:32px;font-weight:800;color:#f2d479;letter-spacing:.14em;text-shadow:0 2px 0 #5c4208}
+.side,.box,nav button,#slide,#key summary,dialog{border:1px solid #d4af37;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px #d4af3766}
+#sd0{border-top:5px solid #c8102e}#sd1{border-top:5px solid #0f9d63}
+#s{background:#f6e9c6;border:10px double #d4af37;box-shadow:0 12px 34px #000a}
+#s text{font-family:Cinzel,Georgia,serif;fill:#5a0f1f}
+#ctl button:first-of-type,#go,#slide #knob{background:linear-gradient(#f7dc80,#b8891f);color:#3a0a18;border-color:#fff0b0}
+#dice rect{fill:#f6e9c6;stroke:#d4af37}#dice circle{fill:#6e1423}
+.pl i{border-color:#e8c15a}.pl.cape::before{background:linear-gradient(#7b2ff2,#3d127a)}
+</style>
+<h1>👑 Kattam 10 👑</h1>
+<nav><label id="speed" hidden>🐢 <input id="spd" type="range" min="1" max="5" value="3" aria-label="Computer speed"> 🐇</label><div id="slide"><button id="knob" aria-label="Slide for new game">🎲</button><span>Slide for new game ›</span></div>
+<button id="zi" title="Zoom in" aria-label="Zoom in">➕</button><button id="zo" title="Zoom out" aria-label="Zoom out">➖</button><button id="zr" title="Reset view" aria-label="Reset view">🎯</button><button id="mute" title="Sound" aria-label="Sound">🔊</button><button onclick="rules.showModal()" title="Rules" aria-label="Rules">❓</button><button id="who2" title="Players and names" style="width:auto;padding:0 12px;font-size:15px">👥 Players &amp; names</button><div id="net"></div><details id="key"><summary>🗝️ Key</summary><div class="box"><div><i class="d" style="background:var(--a)"></i><i class="d" style="background:var(--b)"></i> Team pieces</div><div><i class="d" style="background:#888;box-shadow:inset 0 0 0 4px #888,inset 0 0 0 7px #fff"></i> White centre: launched</div><div><i class="d" style="border:3px solid #facc15"></i> Gold ring: can move</div><div><i class="d" style="border:3px solid #3b2352"></i> Dark ring: inner group</div><div><i class="d" style="background:#1d4ed8"></i> Blue number: move there</div><div><i class="d" style="background:#e6bd4f;border-radius:2px">✕</i> Safe box</div><div>🦸 Cape: rolled a 1 · 🏹 Made a kill</div></div></details></nav>
+<main>
+<section class="side" id="sd0"><div class="col" id="p0"></div><div id="t0"></div><div id="a0"><div id="play"><h3 id="who"></h3><div id="dice"></div><div id="ctl"></div><p id="msg" aria-live="polite"></p></div></div><div class="log" id="log0" aria-label="Team move log" style="order:1"></div></section>
+<svg id="s" role="img" aria-label="Kattam 10 board. Drag to move."></svg>
+<section class="side" id="sd1"><div class="col" id="p1"></div><div id="t1"></div><div id="a1"></div><div class="log" id="log1" aria-label="Team move log" style="order:1"></div></section>
+<details class="box" id="lb"><summary>📜 Review all moves <small>(<s>struck</s> = used)</small></summary><div class="log" id="log"></div></details>
+
+<dialog id="setup"><p>Team names <input id="tn0" size="9" maxlength="14"> <input id="tn1" size="9" maxlength="14"></p>Players per team <select id="n"><option>1<option>2<option>3</select><div id="seats"></div><p id="hint"></p><button id="save">Save names</button><button id="go">Start new game</button><button onclick="setup.close()">Cancel</button></dialog>
+</main>
+<dialog id="rules" style="max-width:520px;background:var(--board);color:var(--ink)">
+<p><b>Dice.</b> Faces 0–3. Two blanks = 12. Rolling 1, 5, 6 or 12 rolls again; each kill adds a roll. Use every roll or the turn is forfeited.</p>
+<p><b>Start.</b> Roll a 1 to earn your cape 🦸. Then a 1 or 5 can bring a piece in. A striped piece has been launched, even if it is back at start. Each teammate must launch at least one of the 10.</p>
+<p><b>Track.</b> ✕ squares are safe. Two or more allies elsewhere block opponents from landing. Once all 10 of your team’s pieces have been launched, land on a lone opponent to send it back to start. Until then you share the square.</p>
+<p><b>Soldier 🏹.</b> After your first kill you get a bow and arrow, and your moves can enter the spiral and move inner groups. Without it, pieces keep looping.</p>
+<p><b>Inner path.</b> Groups launch as 4, 2, 2, 1, 1. A group of N moves roll ÷ N boxes. Groups start on the first inner box, past the ✕. On the stem, equal groups kill on exact landing. A smaller group cannot pass a larger one but may share its box; if the larger group then moves off, the smaller one dies. Larger groups also kill by landing or passing. The U is safe. Finishing needs an exact roll.</p>
+<button onclick="rules.close()">Close</button></dialog>
+<script>
+const $=id=>document.getElementById(id),WAVES=[4,2,2,1,1],NAME=['Red','Green'],COL=['var(--a)','var(--b)'];
+// outer path: 0 entry end, 6 bar centre, 12 junction, 13..59 loop, 60 = spiral
+const loop=[];for(let i=0;i<6;i++)loop.push([6-i,6]);for(let i=0;i<12;i++)loop.push([0,6+i]);
+for(let i=0;i<12;i++)loop.push([i,18]);for(let i=0;i<12;i++)loop.push([12,18-i]);for(let i=0;i<6;i++)loop.push([12-i,6]);
+// loop runs counter-clockwise from the junction; right team is its mirror
+const mir=(t,[x,y])=>[t?12-x:x,y];
+function outer(t,p){if(p<=6)return mir(t,[p,0]);if(p<=12)return[6,p-6];return mir(!t,loop[(p-12)%48])}
+function inner(t,d){let c;if(d<=6)c=[6,6+d];else if(d<=12)c=[6-(d-6)*5/6,12];else if(d<18)c=[1,d];else c=[6,14.5];return mir(t,c)}
+const safe=([x,y])=>(y==0&&x%6==0)||((y==6||y==18)&&x%6==0)||(y==12&&(x==0||x==12||x==6))||((y==12||y==17)&&(x==1||x==11));
+const key=c=>c.join();
+let G,avs=[],names=[],seats=[],hist=[],start,sel=null,mute=false,AC;
+function beep(f){if(mute)return;try{AC=AC||new AudioContext;const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.09)}catch(e){}}
+const log=m=>{if(G.cur!=null)G.log[G.cur].notes.push(m)};
+const rolls=(r,left)=>{const l=[...left];return'['+r.map(v=>{const i=l.indexOf(v);if(i<0)return`<s>${v}</s>`;l.splice(i,1);return`<b>${v}</b>`}).join(',')+']'};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const player=()=>G.players[G.turn];
+function newGame(){G={log:[],cur:null,tn:[...NAME],turn:0,pool:[],rolls:1,dice:null,over:null,players:seats.map((s,i)=>({team:i%2,kind:s,cape:false,spear:false,name:names[i]||NAME[i%2]+' '+((i>>1)+1)})),
+teams:[0,1].map(()=>({pos:Array(10).fill(-1),out:Array(10).fill(false),groups:[],queue:[...WAVES]}))};begin()}
+// pos: -1 start, 0..59 outer, 'c' spiral, 'g' in group, 'f' finished
+function begin(){hist=[];sel=null;start=clone(G);render();if(player().kind!='Human')setTimeout(bot,pace(),G)}
+function next(){if(G.cur!=null){G.log[G.cur].left=[...G.pool];G.cur=null}G.turn=(G.turn+1)%G.players.length;G.pool=[];G.rolls=1;G.dice=null;begin()}
+function launch(S,t){const T=S.teams[t];while(T.queue.length){const c=T.pos.map((p,i)=>p=='c'?i:-1).filter(i=>i>=0),n=T.queue[0];if(c.length<n)return;T.queue.shift();const ids=c.slice(0,n);ids.forEach(i=>T.pos[i]='g');T.groups.push({ids,d:1})}}
+// all legal moves for one roll value
+function moves(S,r){const P=S.players[S.turn],t=P.team,T=S.teams[t],out=[],seen={};if(!P.cape)return out;
+const open=c=>safe(c)||S.teams[1-t].pos.filter(p=>typeof p=='number'&&p>=0&&key(outer(1-t,p))==key(c)).length<2;
+T.pos.forEach((p,i)=>{const id=p<0?p+':'+T.out[i]:p;if(typeof p!='number'||seen[id])return;seen[id]=1;let to;
+if(p<0){if(r!=1&&r!=5)return;if(!T.out[i]&&P.launched&&T.out.filter(x=>!x).length<=S.players.filter(q=>q.team==t&&!q.launched).length)return;to=0}else{to=p+r;if(to>=60)to=P.spear?'c':to-48}
+if(to=='c'||open(outer(t,to)))out.push({r,i,from:p,to,out:T.out[i]})});
+if(P.spear)T.groups.forEach((g,k)=>{const n=g.ids.length;const to=g.d+r/n,blocked=S.teams[1-t].groups.some(e=>e.ids.length>n&&e.d>=1&&e.d<=5&&g.d<e.d&&to>e.d);if(r%n==0&&to<=18&&!blocked)out.push({r,g:k,from:g.d,to:g.d+r/n})});return out}
+function apply(S,m){const P=S.players[S.turn],t=P.team,T=S.teams[t],E=S.teams[1-t];let k=0;
+S.pool.splice(S.pool.indexOf(m.r),1);
+if(m.g===undefined){if(m.from<0&&!T.out[m.i]){T.out[m.i]=true;P.launched=true}T.pos[m.i]=m.to;if(m.to!=='c'){const c=outer(t,m.to);if(!safe(c)){const v=E.pos.findIndex(p=>typeof p=='number'&&p>=0&&key(outer(1-t,p))==key(c));if(v>=0&&T.out.every(Boolean)){E.pos[v]=-1;k=1}}}}
+else{const g=T.groups[m.g],n=g.ids.length;g.d=m.to;
+E.groups=E.groups.filter(e=>{const z=e.ids.length,hit=e.d>=1&&e.d<=5&&((n==z&&m.to==e.d)||(n>z&&m.from<=e.d&&m.to>=e.d));if(!hit)return true;e.ids.forEach(i=>E.pos[i]=-1);E.queue.push(z);E.queue.sort((a,b)=>b-a);k++;return false});
+if(m.to==18){g.ids.forEach(i=>T.pos[i]='f');T.groups.splice(m.g,1)}}
+if(k){P.spear=true;S.rolls+=k}launch(S,t);if(T.pos.every(p=>p=='f'))S.over=t;return k}
+function score(S,t){let v=0;for(const s of[0,1]){const T=S.teams[s];let x=T.out.filter(Boolean).length*25;T.pos.forEach(p=>x+=p=='f'?150:p=='c'?70:typeof p=='number'&&p>=0?12+p*.7:0);T.groups.forEach(g=>x+=g.ids.length*(75+g.d*3));v+=s==t?x:-x}
+S.players.forEach(p=>{if(p.spear)v+=p.team==t?30:-30});return v}
+function risk(S,t){let v=0;const at=(s)=>S.teams[s].pos.filter(p=>typeof p=='number'&&p>=0).map(p=>outer(s,p));const mine=at(t),foe=S.teams[1-t].pos.filter(p=>p>=0&&typeof p=='number');
+for(const c of mine){if(safe(c)||mine.filter(d=>key(d)==key(c)).length>1)continue;if(foe.some(p=>{for(let r of[1,2,3,4,5,6,12])if(key(outer(1-t,(p+r)%60))==key(c))return true}))v+=18}return v}
+// best sequence: prefers using more rolls, then score
+function plan(S,hard){let best={u:-1,v:-1e9},nodes=0;const t=S.players[S.turn].team;
+(function go(S,first,u){const ms=[...new Set(S.pool)].flatMap(r=>moves(S,r));if(!ms.length||nodes>(hard?4000:800)||S.over!=null){const v=score(S,t)-(hard?risk(S,t):0);if(u>best.u||(u==best.u&&v>best.v))best={u,v,m:first};return}
+for(const m of ms){nodes++;const c=clone(S);apply(c,m);go(c,first||m,u+1)}})(S,null,0);return best.m}
+function roll(){if(!G.rolls||G.over!=null)return;const f=()=>Math.random()*4|0,a=f(),b=f(),r=a+b||12,P=player();G.dice=[a,b];G.rolls--;G.pool.push(r);if([1,5,6,12].includes(r))G.rolls++;
+if(r==1&&!P.cape){P.cape=true;start.players[G.turn].cape=true;P.fresh=true}if(G.cur==null){G.log=G.log.slice(-59);G.cur=G.log.push({n:P.name,t:P.team,r:[],left:null,notes:[]})-1}G.log[G.cur].r.push(r);if(P.fresh){log('cape');delete P.fresh}beep(300+r*30);hist=[];sel=null;render(true)}
+function play(m){hist.push(clone(G));const P=player(),k=apply(G,m);if(k)log('kill!');beep(k?900:520);sel=null;if(G.over!=null)log(NAME[G.over]+' team wins!');render()}
+const stuck=()=>!G.rolls&&G.pool.length&&!G.pool.some(r=>moves(G,r).length);
+function forfeit(){const e=G.cur!=null&&G.log[G.cur];const cape=player().cape,turn=G.turn;G=clone(start);G.players[turn].cape=cape;if(e)G.log.push({...e,left:e.r,notes:[...e.notes,'forfeited']});next()}
+const pace=()=>[1800,1100,650,300,80][($('spd').value||3)-1];
+function bot(g){if(g!==G||G.over!=null)return;const k=player().kind;
+if(G.rolls){roll()}else if(G.pool.length){let m;if(k=='Easy'){const a=G.pool.flatMap(r=>moves(G,r));m=a[Math.random()*a.length|0]}else m=plan(G,k=='Hard');if(!m)return forfeit();play(m)}else return next();
+setTimeout(bot,pace(),G)}
+const initials=n=>{const w=n.trim().split(/\s+/);return(w.length>1?w[0][0]+w[w.length-1][0]:w[0].slice(0,2)).toUpperCase()};
+let endTimer,view={x:-.3,y:-.3,w:13.6},spots=[],down,pick=()=>{};
+const sv=document.getElementById('s'),frame=()=>sv.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.w*19.6/13.6}`);
+const zoom=f=>{const w=Math.min(13.6,Math.max(5,view.w*f));view.x+=(view.w-w)/2;view.y+=(view.w-w)*.72;view.w=w;frame()};
+const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(sv.getScreenCTM().inverse());
+sv.onpointerdown=e=>{down={x:e.clientX,y:e.clientY,p:pt(e),moved:0};sv.setPointerCapture(e.pointerId)};
+sv.onpointermove=e=>{if(!down)return;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)down.moved=1;if(down.moved){const q=pt(e);view.x+=down.p.x-q.x;view.y+=down.p.y-q.y;frame()}};
+sv.onpointerup=e=>{const d=down;down=null;if(!d||d.moved)return;const q=pt(e);let best,near=.9;for(const o of spots){const n=Math.hypot(o.x-q.x,o.y-q.y);if(n<near){near=n;best=o}}if(best)pick(best.id)};
+sv.onpointercancel=()=>down=null;
+$('zi').onclick=()=>zoom(.75);$('zo').onclick=()=>zoom(1.33);$('zr').onclick=()=>{view={x:-.3,y:-.3,w:13.6};frame()};frame();
+// new game opens only after a deliberate slide
+{const k=$('knob');let x0=null,dx=0;k.onpointerdown=e=>{x0=e.clientX;dx=0;k.setPointerCapture(e.pointerId)};
+k.onpointermove=e=>{if(x0===null)return;dx=Math.max(0,Math.min(182,e.clientX-x0));k.style.transform=`translateX(${dx}px)`};
+k.onpointerup=k.onpointercancel=e=>{if(e.type=='pointerup'&&dx>160)openSetup(true);x0=null;dx=0;k.style.transform=''};
+k.onclick=e=>{if(!e.detail)openSetup(true)}}
+function render(anim){if(G.tn)NAME.splice(0,2,...G.tn);sync();const t=player().team,human=player().kind=='Human'&&G.over==null&&mine();let h='';
+h='';spots=[];
+const box=(c,w=1)=>{const x=c[0]+.5-w/2,y=c[1];h+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${safe(c)?'#e6bd4f':'#fdf6e0'}" stroke="#8a6a1f" stroke-width=".05"/>`;if(safe(c))h+=`<path d="M${x} ${y}l${w} 1m0-1l${-w} 1" stroke="#8a6a1f" stroke-width=".04"/>`};
+for(let x=0;x<13;x++){box([x,0]);box([x,6]);box([x,18]);box([x==6?6:x<6?6-(6-x)*5/6:6+(x-6)*5/6,12],5/6)}
+for(let y=1;y<12;y++)if(y!=6)box([6,y]);for(let y=7;y<18;y++){box([0,y]);box([12,y])}for(let y=13;y<18;y++){box([1,y],5/6);box([11,y],5/6)}
+const text=(x,y,v)=>h+=`<text x="${x}" y="${y}">${v}</text>`;text(6.5,14,'FINISH');
+const all=human?[...new Set(G.pool)].flatMap(r=>moves(G,r)):[];
+const dot=(x,y,r,k,out,id,can,group)=>{h+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${COL[k]}" stroke="${sel&&sel==id?'#1d4ed8':can?'#facc15':group?'#3b2352':'#fff'}" stroke-width="${r*(can||group?.45:.15)}"/>`;if(out)h+=`<circle cx="${x}" cy="${y}" r="${r*.3}" fill="#fff"/>`;if(can)spots.push({x,y,id})};
+const cells={},put=(c,d)=>(cells[key(c)]=cells[key(c)]||{c,l:[]}).l.push(d);
+G.teams.forEach((T,k)=>{const X=k?9.5:3.5,mine=k==t;let tray=0,sp=0,fin=0;text(X,1.6,NAME[k]+' start');text(X,7.6,'Spiral');text(X,k?15:14.9,NAME[k]+' home');
+T.pos.forEach((p,i)=>{if(p==='c'){dot(X-1+sp%5*.5,8.4+(sp/5|0)*.5,.22,k,1);sp++}else if(p==='f'){dot(X-1+fin%5*.5,15.7+(fin/5|0)*.5,.22,k,1);fin++}else if(typeof p=='number'){const o=T.out[i],id=k+':o'+p+(p<0&&o?'s':''),can=mine&&all.some(m=>m.g===undefined&&m.from===p&&(p>=0||m.out==o));
+if(p<0){dot(X-1.8+tray%5*.9,2.5+(tray/5|0)*.9,.36,k,o,id,can);tray++}else put(outer(k,p),{k,o,id,can})}});
+T.groups.forEach((g,j)=>g.ids.forEach(()=>put(inner(k,g.d),{k,o:1,id:k+':g'+j,can:mine&&all.some(m=>m.g===j),group:1})))});
+for(const {c,l} of Object.values(cells)){const n=Math.ceil(Math.sqrt(l.length)),z=.96/n,rows=Math.ceil(l.length/n);l.forEach((d,i)=>dot(c[0]+.5+(i%n-(n-1)/2)*z,c[1]+.5+((i/n|0)-(rows-1)/2)*z,n==1?.36:z*.4,d.k,d.o,d.id,d.can,d.group))}
+const idOf=m=>t+':'+(m.g===undefined?'o'+m.from+(m.from<0&&m.out?'s':''):'g'+m.g);
+const targets=sel?all.filter(m=>idOf(m)==sel):[],used={};
+targets.forEach((m,j)=>{const c=m.g!==undefined?inner(t,m.to):m.to==='c'?[t?9:3,8]:outer(t,m.to),at=key(c),n=used[at]||0;used[at]=n+1;const x=c[0]+.5+n*.95,y=c[1]+.5;
+h+=`<circle cx="${x}" cy="${y}" r=".48" fill="#1d4ed8" stroke="#fff" stroke-width=".1"/><text x="${x}" y="${y}" style="fill:#fff">${m.r}</text>`;spots.unshift({x,y,id:'go:'+j})});
+$('s').innerHTML=h;
+pick=id=>{if(id.startsWith('go:'))return play(targets[+id.slice(3)]);const ms=all.filter(m=>idOf(m)==id);if(!ms.length)return;if(ms.length==1)return play(ms[0]);sel=sel==id?null:id;render()};
+[0,1].forEach(k=>$('p'+k).innerHTML=G.players.map((P,i)=>P.team!=k?'':`<div class="pl${i==G.turn&&G.over==null?' on':''}${P.cape?' cape':''}${P.spear?' bow':''}" style="--c:${COL[k]}" title="${P.name}"><i>${avs[i]||initials(P.name)}</i><span>${P.name}${P.spear?' 🏹':''}</span></div>`).join(''));
+$('who').textContent=G.over!=null?NAME[G.over]+' team wins':player().name+' ('+player().kind+')';$('who').style.color=COL[G.over??t];
+$('dice').innerHTML=(G.dice||[0,0]).map(d=>`<svg viewBox="0 0 120 26" style="width:140px;margin:2px;${anim?'animation:r .35s':''}"><rect width="120" height="26" rx="8" fill="none" stroke="var(--line)" stroke-width="2"/>${[...Array(d)].map((_,i)=>`<circle cx="${60+(i-(d-1)/2)*24}" cy="13" r="6" fill="var(--ink)"/>`).join('')}</svg>`).join('')+'<style>@keyframes r{from{transform:rotateX(180deg)}}</style>';
+const c=$('ctl');c.innerHTML=`<div>Rolls: ${G.cur!=null?rolls(G.log[G.cur].r,G.pool):'none yet'}</div>`;
+const lines=G.log.map((e,i)=>({t:e.t,h:`<div style="color:${COL[e.t]}">${e.n}: ${rolls(e.r,i===G.cur?G.pool:e.left||[])} ${e.notes.join(', ')}</div>`})).reverse();
+$('log').innerHTML=lines.map(x=>x.h).join('');[0,1].forEach(k=>$('log'+k).innerHTML=lines.filter(x=>x.t==k).slice(0,8).map(x=>x.h).join(''));
+$('speed').hidden=!G.players.every(p=>p.kind!='Human');
+const btn=(n,f,off)=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;b.disabled=off;c.append(b)};
+if(human){btn('Roll'+(G.rolls>1?` (${G.rolls})`:''),roll,!G.rolls);btn('Undo move',()=>{G=hist.pop();sel=null;render()},!hist.length);btn('Forfeit turn',forfeit,!stuck())}
+$('msg').textContent=!human?'':stuck()?'No legal move for what is left. Undo to try another order, or forfeit.':!player().cape&&!G.rolls?'No 1 rolled, so no cape yet. End your turn.':all.length?'Tap a gold-ringed piece, then a green spot if offered. Drag to rotate.':'';
+if(human&&!player().cape&&!G.rolls&&G.pool.length){$('msg').textContent='No 1 rolled, so no cape yet.';c.innerHTML=''}
+clearTimeout(endTimer);if(human&&!G.rolls){const done=!G.pool.length||!player().cape,dead=!done&&stuck()&&!hist.length;if(done||dead){const g=G;$('msg').textContent+=' Turn ending…';endTimer=setTimeout(()=>{if(g===G)dead?forfeit():next()},1800)}}
+G.teams.forEach((T,k)=>$('t'+k).innerHTML=`<div class="team" style="border-color:${COL[k]};color:${COL[k]}"><b>${NAME[k]}</b><small>Launched ${T.out.filter(Boolean).length}/10 · Home ${T.pos.filter(p=>p=='f').length}/10 · Next group ${T.queue[0]||'–'}</small></div>`);
+$('a'+(G.over??t)).append($('play'));}
+function seatUI(){$('seats').innerHTML=[...Array($('n').value*2)].map((_,i)=>`<div>${NAME[i%2]} ${(i>>1)+1} <input size="10" maxlength="20" placeholder="Name"> <select class="av"><option value="">Initials<option>🦁<option>🐯<option>🦊<option>🐼<option>🦉<option>🐘<option>🦚</select> <select class="kind">${['Human','Easy','Normal','Hard'].map(k=>`<option ${k==(i?'Normal':'Human')?'selected':''}>${k}`).join('')}</select></div>`).join('')}
+const clean=v=>v.replace(/[<>&"]/g,'').trim(),fields=q=>[...$('seats').querySelectorAll(q)];
+function teamNames(){NAME.splice(0,2,clean($('tn0').value)||'Red',clean($('tn1').value)||'Green')}
+let slid=false;
+function fill(){seatUI();const q=fields('input'),k=fields('.kind'),a=fields('.av');G.players.forEach((P,i)=>{if(!q[i])return;const def=G.tn[i%2]+' '+((i>>1)+1);q[i].value=P.name==def?'':P.name;k[i].value=P.kind;a[i].value=avs[i]||''});
+const same=$('n').value*2==G.players.length;$('save').hidden=!same;$('go').hidden=same&&!slid;$('hint').textContent=same?(slid?'':'Names save without restarting.'):'Changing team size starts a new game.'}
+function openSetup(s){slid=s;$('tn0').value=NAME[0];$('tn1').value=NAME[1];$('n').value=G.players.length/2;fill();$('setup').showModal()}
+$('who2').onclick=()=>openSetup(false);$('n').onchange=fill;
+$('save').onclick=()=>{teamNames();const q=fields('input').map(e=>clean(e.value));avs=fields('.av').map(e=>e.value);
+[G,start,...hist].forEach(x=>{x.tn=[...NAME];x.players.forEach((P,i)=>P.name=q[i]||NAME[i%2]+' '+((i>>1)+1))});$('setup').close();render()};
+$('go').onclick=()=>{teamNames();$('setup').close();names=[...$('seats').querySelectorAll('input')].map(e=>e.value.replace(/[<>&"]/g,'').trim());seats=[...$('seats').querySelectorAll('.kind')].map(e=>e.value);avs=[...$('seats').querySelectorAll('.av')].map(e=>e.value);newGame()};
+$('mute').onclick=e=>{mute=!mute;e.target.textContent=mute?'🔇':'🔊'};
+let ready=!window.ONLINE,last='',seat=-1,room;
+function mine(){return seat<0||G.turn==seat}
+function sync(){if(!window.ONLINE||!ready)return;const d=JSON.stringify({G,start,avs});if(d!==last){last=d;fetch('state?room='+room,{method:'POST',body:d})}}
+if(window.ONLINE){room=new URLSearchParams(location.search).get('room');if(!room){room=Math.random().toString(36).slice(2,8);history.replaceState(0,'','?room='+room)}
+$('net').innerHTML='<p>This device plays <select id="me"><option value="-1">every seat'+[0,1,2,3,4,5].map(i=>`<option value="${i}">${i%2?'Green':'Red'} ${(i>>1)+1}`).join('')+'</select> <button id="inv">Copy invite link</button></p>';
+$('me').onchange=e=>{seat=+e.target.value;render()};$('inv').onclick=()=>navigator.clipboard?navigator.clipboard.writeText(location.href):prompt('Invite link',location.href)}
+seats=['Human','Normal'];newGame();
+if(window.ONLINE)new EventSource('events?room='+room).onmessage=e=>{const d=JSON.parse(e.data);ready=true;if(!d)return sync();const j=JSON.stringify(d);if(j===last)return;last=j;({G,start,avs}=d);hist=[];sel=null;render()};
+</script>
