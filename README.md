@@ -25,6 +25,7 @@ current rules and implementation of the game works as follows.
 - Until a team has launched all 10 pieces, it cannot land on an opponent outside safe squares.
 - Once all 10 have launched, landing on a lone opponent on an unsafe square sends that piece back to start. A previously launched piece remains marked as launched when sent back.
 - A player’s first capture earns that player a **bow**. Without one, their pieces continue looping rather than entering the inner path.
+- Entry into the spiral from the outer track requires an exact roll. A piece 2 steps away can enter with a 2, not a 3; a roll cannot split its steps between pieces.
 
 ### Inner path
 

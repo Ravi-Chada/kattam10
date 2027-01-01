@@ -73,7 +73,7 @@ h1{font-size:32px;font-weight:800;color:#f2d479;letter-spacing:.14em;text-shadow
 <p><b>Dice.</b> Faces 0–3. Two blanks = 12. Rolling 1, 5, 6 or 12 rolls again; each kill adds a roll. Use every roll or the turn is forfeited.</p>
 <p><b>Start.</b> Roll a 1 to earn your cape 🦸. Then a 1 or 5 can bring a piece in. A striped piece has been launched, even if it is back at start. Each teammate must launch at least one of the 10.</p>
 <p><b>Track.</b> ✕ squares are safe and can be shared. Elsewhere, two or more allies block opponents from landing. Once all 10 of your team’s pieces have been launched, land on a lone opponent to send it back to start. Until then you cannot land on it.</p>
-<p><b>Soldier 🏹.</b> After your first kill you get a bow and arrow, and your moves can enter the spiral and move inner groups. Without it, pieces keep looping.</p>
+<p><b>Soldier 🏹.</b> After your first kill you get a bow and arrow, and your moves can enter the spiral and move inner groups. Entry from the outer path needs an exact roll; a piece 2 steps away cannot enter with a 3. Without a bow, pieces keep looping.</p>
 <p><b>Inner path.</b> Groups launch as 4, 2, 2, 1, 1. A group of N moves roll ÷ N boxes. A pair can also use two 1s (1 box) or two 5s (5 boxes). Groups start on the first inner box, past the ✕. On the stem, equal groups kill on exact landing. A smaller group cannot pass a larger one but may share its box. It must stop there until its team’s next turn; if the larger group moves off first, the smaller one dies. Larger groups also kill by landing or passing. The U is safe. Finishing needs an exact roll.</p>
 <button onclick="rules.close()">Close</button></dialog>
 <script>
@@ -106,7 +106,7 @@ function moves(S,r){const P=S.players[S.turn],t=P.team,T=S.teams[t],out=[],seen=
 // unsafe squares: an opponent can only be landed on to kill it, and a pair blocks
 const open=c=>safe(c)||S.teams[1-t].pos.filter(p=>typeof p=='number'&&p>=0&&key(outer(1-t,p))==key(c)).length<(T.out.every(Boolean)?2:1);
 T.pos.forEach((p,i)=>{const id=p<0?p+':'+T.out[i]:p;if(typeof p!='number'||seen[id])return;seen[id]=1;let to;
-if(p<0){if(r!=1&&r!=5)return;if(!T.out[i]&&P.launched&&T.out.filter(x=>!x).length<=S.players.filter(q=>q.team==t&&!q.launched).length)return;to=0}else{to=p+r;if(to>=60)to=P.spear?'c':to-48}
+if(p<0){if(r!=1&&r!=5)return;if(!T.out[i]&&P.launched&&T.out.filter(x=>!x).length<=S.players.filter(q=>q.team==t&&!q.launched).length)return;to=0}else{to=p+r;if(to>=60){if(P.spear&&to>60)return;to=P.spear?'c':to-48}}
 if(to=='c'||open(outer(t,to)))out.push({r,i,from:p,to,out:T.out[i]})});
 if(P.spear)T.groups.forEach((g,k)=>{if(g.wait)return;const n=g.ids.length,step=(d,double)=>{const to=g.d+d,blocked=S.teams[1-t].groups.some(e=>e.ids.length>n&&e.d>=1&&e.d<=5&&g.d<e.d&&to>e.d);if(to<=18&&!blocked)out.push({r,g:k,from:g.d,to,double})};
 if(r%n==0)step(r/n);if(n==2&&(r==1||r==5)&&S.pool.filter(v=>v==r).length>1)step(r,true)});return out}
