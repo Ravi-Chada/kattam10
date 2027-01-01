@@ -4,9 +4,9 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const page = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../public/game.js'), 'utf8');
 const context = vm.createContext({});
-vm.runInContext(page.slice(page.indexOf('const $=id'), page.indexOf('function score(')) +
+vm.runInContext(source +
   '\nthis.rules = {moves, apply};', context);
 const {moves, apply} = context.rules;
 
