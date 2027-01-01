@@ -37,3 +37,19 @@ current rules and implementation of the game works as follows.
 ### Winning
 
 A group needs an **exact roll** to finish. The first team to get all 10 pieces home wins.
+
+## Running the game
+
+Install Node.js and run `npm start`, then open `http://localhost:3000`. To play online, host the Node server as a single web service and share the invite link.
+
+## Project structure
+
+- `shared/rules/standard.js` contains a few extracted rule values. The rest of the rules and board geometry remain in `shared/rules/engine.js`; changing the values alone is not yet a general rules-variant system.
+- `shared/events.js` names the actions currently connected to media.
+- `public/index.html`, `public/styles.css`, and `public/board.js` contain the interface and client game flow.
+- `public/media-map.js` maps dice rolls, moves, and captures to sounds; `public/media.js` plays them and handles mute.
+- `server/rooms.js` handles the existing in-memory room synchronization; `server.js` serves the game and assets.
+
+To use a sound file, place an MP3, WAV, or OGG under `public/media/` and change the corresponding media-map entry to, for example, `() => ({src: 'media/sounds/move.mp3'})`. The current events are played on the device taking the action; they are not yet broadcast as separate media events to other players. Video and animation playback are not yet implemented.
+
+Game state and rolls are still controlled by clients. Room links are not access control, and games disappear on server restart. Server-side action validation, seat ownership, and durable storage are future work.
