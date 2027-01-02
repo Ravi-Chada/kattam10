@@ -1,8 +1,20 @@
 # kattam10
-A complex rule based checkered game involves war like strategy played by multiple players. 
-<img width="820" height="788" alt="image" src="https://github.com/user-attachments/assets/318bcf72-2bc3-4640-8ca6-e30ae5a96e73" />
 
-current rules and implementation of the game works as follows.
+A strategy race game for two teams, with 10 shared pieces per team and 1–5 players per team. Play locally on one device or host an online room for friends and computer-controlled seats.
+
+## Quick summary
+
+- **Roll:** Two stick dice show 0–3 each; add the values, or use 12 when both show zero.
+- **Launch:** Roll 1 to earn a cape. With a cape, 1 or 5 brings a piece onto the board. Players must launch at least one piece for every teammate.
+- **Race:** Move pieces around the outer track. `✕` squares are safe; on unsafe squares, lone opponents can be captured once the team has launched all 10 pieces.
+- **Earn a bow:** Capture an opposing piece to earn a bow and unlock the inner spiral.
+- **Build groups:** Collect pieces in the inner path as groups of 4, 2, 2, 1, and 1. A group moves in steps equal to the roll divided by the group size.
+- **Capture in the inner path:** Equal groups capture when they land exactly on each other. A larger group captures a smaller group by landing on or passing it.
+- **Win:** Use exact rolls to finish each piece, and bring all 10 pieces home before the opposing team.
+
+![Kattam 10 board](https://github.com/user-attachments/assets/318bcf72-2bc3-4640-8ca6-e30ae5a96e73)
+
+The current rules and implementation of the game work as follows.
 
 ### Teams and turns
 
