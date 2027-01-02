@@ -47,6 +47,12 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 nav{padding:6px 10px;position:relative;z-index:5}#key summary{cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:11px 12px}#key .box{position:absolute;right:10px;top:100%;line-height:1.9;box-shadow:0 8px 24px #0005}#key{width:auto;padding:0;border:0;background:none}
 #net:not(:empty){flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
 #lb{width:auto;justify-self:stretch}
+#gameSetup{width:min(900px,95vw);max-height:90vh;overflow:auto}
+.setup-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.setup-team{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px}
+.setup-team label{display:block;margin:6px 0}.setup-team input{max-width:100%}
+.setup-player{display:flex;flex-wrap:wrap;align-items:center;margin:6px 0}.setup-player input{min-width:0;flex:1}
+@media(max-width:600px){.setup-teams{grid-template-columns:1fr}}
 /* royal theme, same in light and dark */
 :root:root:root{--bg:#3a0a18;--card:#4e1022;--ink:#f8ecc8;--line:#b8912f;--a:#e0243f;--b:#14a86b;--go:#8a6410;color-scheme:dark}
 body{background:radial-gradient(circle at 50% 0,#6e1a32,#2a0611 70%) fixed,#2a0611}
@@ -69,7 +75,16 @@ h1{font-size:32px;font-weight:800;color:#f2d479;letter-spacing:.14em;text-shadow
 <section class="side" id="sd1"><div class="col" id="p1"></div><div id="t1"></div><div id="a1"></div><div class="log" id="log1" aria-label="Team move log" style="order:1"></div></section>
 <details class="box" id="lb"><summary>📜 Review all moves <small>(<s>struck</s> = used)</small></summary><div class="log" id="log"></div></details>
 
-<dialog id="setup"><p>Team names <input id="tn0" size="9" maxlength="14"> <input id="tn1" size="9" maxlength="14"></p><p>Piece colors <select id="color0" aria-label="First team piece color"></select> <select id="color1" aria-label="Second team piece color"></select></p>Players per team <select id="n"><option>1<option>2<option>3</select><div id="seats"></div><p id="hint" role="status"></p><button id="save">Save names and colors</button><button id="go">Start new game</button><button onclick="setup.close()">Cancel</button></dialog>
+<dialog id="setup"><p>Team names <input id="tn0" size="9" maxlength="14"> <input id="tn1" size="9" maxlength="14"></p><p>Piece colors <select id="color0" aria-label="First team piece color"></select> <select id="color1" aria-label="Second team piece color"></select></p>Players per team <select id="n"><option>1<option>2<option>3<option>4<option>5</select><div id="seats"></div><p id="hint" role="status"></p><button id="save">Save names and colors</button><button id="go">Start new game</button><button onclick="setup.close()">Cancel</button></dialog>
+<dialog id="gameSetup">
+<h2>Start a game</h2>
+<label>Game name <input id="gameName" maxlength="48" required></label>
+<label>Players per team <select id="setupSize"><option>1<option>2<option>3<option>4<option>5</select></label>
+<div class="setup-teams" id="setupTeams"></div>
+<p>The first human seat belongs to you. Share the room link after starting so others can claim their human seats. A turn waits until its player joins.</p>
+<p id="setupError" role="alert"></p>
+<button id="startConfigured">Start game</button>
+</dialog>
 <dialog id="onlineDialog"><h2>Online players</h2><p>Share the room link with players. Each player claims their own seat on their own device.</p><div id="onlinePanel"></div><p id="onlineError" role="alert"></p><button onclick="onlineDialog.close()">Close</button></dialog>
 </main>
 <dialog id="rules" style="max-width:520px;background:var(--board);color:var(--ink)">
@@ -144,21 +159,27 @@ $('save').onclick=()=>{const c=chosenColors();if(!c)return;colors=c;teamNames();
 [G,start,...hist].forEach(x=>{x.tn=[...NAME];x.colors=[...colors];x.players.forEach((P,i)=>P.name=q[i]||NAME[i%2]+' '+((i>>1)+1))});$('setup').close();render()};
 $('go').onclick=()=>{const c=chosenColors();if(!c)return;colors=c;teamNames();$('setup').close();names=[...$('seats').querySelectorAll('input')].map(e=>e.value.replace(/[<>&"]/g,'').trim());seats=[...$('seats').querySelectorAll('.kind')].map(e=>e.value);avs=[...$('seats').querySelectorAll('.av')].map(e=>e.value);newGame()};
 $('mute').onclick=e=>{mute=!mute;e.target.textContent=mute?'🔇':'🔊'};
-let ready=!window.ONLINE,seat=-1,room,online=null,warningTimer,warningDeadline=null;
+let ready=!window.ONLINE,seat=-1,room,online=null,warningTimer,warningDeadline=null,onlinePrompted=false;
 function mine(){return !window.ONLINE||seat>=0&&G.turn==seat}
 function sync(){}
-async function sendAction(data){try{const response=await fetch('action?room='+encodeURIComponent(room),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!response.ok){const message=await response.text();$('onlineError').textContent=message;$('msg').textContent=message}}catch(e){$('onlineError').textContent='Connection failed. Please try again.';$('msg').textContent=$('onlineError').textContent}}
+async function sendAction(data){try{const response=await fetch('action?room='+encodeURIComponent(room),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!response.ok){const message=await response.text();$('onlineError').textContent=message;$('setupError').textContent=message;$('msg').textContent=message;return false}return true}catch(e){$('onlineError').textContent='Connection failed. Please try again.';$('setupError').textContent=$('onlineError').textContent;$('msg').textContent=$('onlineError').textContent;return false}}
+function suggestedName(){const d=new Date(),day=d.toLocaleDateString('en-US',{weekday:'long'}),month=d.toLocaleDateString('en-US',{month:'short'}),hour=d.getHours();return `${day}_${month}_${d.getDate()}_${hour%12||12}${hour<12?'AM':'PM'}_${Math.random().toString(36).slice(2,8).padEnd(6,'0')}`}
+function setupPlayers(){const count=+$('setupSize').value;document.querySelectorAll('.setup-team').forEach((team,t)=>{const container=team.querySelector('.setup-players');while(container.children.length>count)container.lastElementChild.remove();while(container.children.length<count){const i=container.children.length+1,row=document.createElement('div');row.className='setup-player';row.innerHTML=`<input maxlength="20" aria-label="Team ${t+1} player ${i} name" value="${t?'Green':'Red'} ${i}"><select aria-label="Team ${t+1} player ${i} controller"><option value="Human">Human</option><option value="Normal">Computer</option></select>`;container.append(row)}})}
+function openGameSetup(){$('gameName').value=suggestedName();$('setupTeams').innerHTML=[0,1].map(t=>`<section class="setup-team"><h3>Team ${t+1}</h3><label>Team name <input class="setup-team-name" maxlength="20" value="${t?'Green':'Red'}"></label><label>Color choice <select class="setup-color">${Object.keys(COLORS).map(c=>`<option ${c===(t?'Green':'Red')?'selected':''}>${c}</option>`).join('')}</select></label><div class="setup-players"></div></section>`).join('');setupPlayers();$('gameSetup').showModal()}
+$('setupSize').onchange=setupPlayers;
+$('gameSetup').oncancel=e=>e.preventDefault();
+$('startConfigured').onclick=async()=>{const teams=[...document.querySelectorAll('.setup-team')].map(team=>({name:team.querySelector('.setup-team-name').value,color:team.querySelector('.setup-color').value,players:[...team.querySelectorAll('.setup-player')].map(row=>({name:row.querySelector('input').value,kind:row.querySelector('select').value}))}));$('setupError').textContent='';$('startConfigured').disabled=true;const ok=await sendAction({type:'configure',name:$('gameName').value,teams});$('startConfigured').disabled=false;if(ok&&$('gameSetup').open)$('gameSetup').close()};
 function remotePanel(){if(!online)return;const name=$('remoteName')?.value||(seat>=0?G.players[seat].name:''),lead=t=>seat>=0&&online.leaders[t]===seat;
 let h=`<label>Your name <input id="remoteName" maxlength="20"></label> ${seat>=0?'<button data-action="name">Save my name</button>':''}`;
-if(online.creator&&!online.started&&!online.claimed.some(Boolean))h+=`<p>Players per team <select id="remoteSize">${[1,2,3].map(n=>`<option ${n===G.players.length/2?'selected':''}>${n}</option>`).join('')}</select> <button data-action="size">Set</button></p>`;
+if(online.creator&&!online.started&&!online.claimed.some(Boolean))h+=`<p>Players per team <select id="remoteSize">${[1,2,3,4,5].map(n=>`<option ${n===G.players.length/2?'selected':''}>${n}</option>`).join('')}</select> <button data-action="size">Set</button></p>`;
 if(online.creator&&!online.started)h+='<button data-action="start">Start game</button>';
 for(let t=0;t<2;t++){h+=`<h3>${NAME[t]}</h3>`;if(lead(t))h+=`<label>Piece color <select data-team="${t}" class="remoteColor">${Object.keys(COLORS).map(c=>`<option ${c===G.colors[t]?'selected':''}>${c}</option>`).join('')}</select></label>`;
-G.players.forEach((p,i)=>{if(p.team!==t)return;h+=`<div>${p.name} (${p.kind==='Human'?'player':'computer'}${online.leaders[t]===i?', leader':''})`;
-if(seat<0&&!online.waiting&&(!online.started&&!online.claimed[i]||online.started&&!online.closed&&p.kind!=='Human'))h+=` <button data-action="claim" data-seat="${i}">${online.started?'Request seat':'Claim seat'}</button>`;
+G.players.forEach((p,i)=>{if(p.team!==t)return;h+=`<div>${p.name} (${p.kind==='Human'?(online.claimed[i]?'player':'open human seat'):'computer'}${online.leaders[t]===i?', leader':''})`;
+if(seat<0&&!online.waiting&&(!online.started&&!online.claimed[i]||online.started&&(!online.claimed[i]&&p.kind==='Human'||!online.closed&&p.kind!=='Human')))h+=` <button data-action="claim" data-seat="${i}">${online.started&&p.kind!=='Human'?'Request seat':'Claim seat'}</button>`;
 if(lead(t)&&online.claimed[i]&&i!==seat)h+=` <button data-action="kind" data-seat="${i}" data-kind="${p.kind==='Human'?'Normal':'Human'}">Make ${p.kind==='Human'?'computer':'human'}</button>${p.kind==='Human'?` <button data-action="leader" data-seat="${i}">Make leader</button>`:''}`;
 return h+='</div>'});
 const p=online.pending[t];if(p)h+=`<p>${p.name} requests seat ${(p.seat>>1)+1}${p.approved?' (approved)':''}${lead(t)&&!p.approved?` <button data-action="approve" data-seat="${p.seat}">Approve</button>`:''}</p>`}
-if(online.waiting)h+='<p>Waiting for both teams and their leaders to approve.</p>';if(online.closed)h+='<p>Joining is closed: a team has launched all its pieces.</p>';
+if(online.waiting)h+='<p>Waiting for both teams and their leaders to approve.</p>';if(online.closed)h+='<p>Computer seat requests are closed: a team has launched all its pieces.</p>';
 $('onlinePanel').innerHTML=h;$('remoteName').value=name}
 function armWarning(){clearTimeout(warningTimer);if(!online?.started||seat!==G.turn||player().kind!=='Human'||!online.deadline||warningDeadline===online.deadline)return;
 const deadline=online.deadline;warningTimer=setTimeout(()=>{if(online?.deadline===deadline&&seat===G.turn){warningDeadline=deadline;beep(880);$('msg').textContent='Your turn has taken two minutes.'}},Math.max(0,deadline-online.serverTime-180000))}
@@ -166,9 +187,9 @@ if(window.ONLINE){room=new URLSearchParams(location.search).get('room');$('slide
 document.addEventListener('pointerdown',()=>{if(mute)return;try{AC=AC||new AudioContext;if(AC.state==='suspended')AC.resume().catch(()=>{$('onlineError').textContent='Sound could not be enabled.'})}catch(e){$('onlineError').textContent='Sound is unavailable in this browser.'}});
 $('onlineButton').onclick=()=>{$('onlineError').textContent='';remotePanel();$('onlineDialog').showModal()};
 $('net').innerHTML='<span id="seatStatus"></span><button id="inv" style="width:auto;padding:0 12px;font-size:15px">Copy room link</button>';
-$('inv').onclick=()=>navigator.clipboard?navigator.clipboard.writeText(location.href):prompt('Room link',location.href);
-$('onlinePanel').onclick=e=>{const b=e.target.closest('button[data-action]');if(!b)return;const data={type:b.dataset.action};if(b.dataset.seat!==undefined)data.seat=+b.dataset.seat;if(b.dataset.kind)data.kind=b.dataset.kind;if(data.type==='name'||data.type==='claim')data.name=$('remoteName').value;if(data.type==='size')data.size=+$('remoteSize').value;$('onlineError').textContent='';sendAction(data)};
+$('inv').onclick=async()=>{if(!navigator.clipboard){prompt('Room link',location.href);return}try{await navigator.clipboard.writeText(location.href);$('inv').textContent='Link copied'}catch(e){prompt('Copy room link',location.href)}};
+$('onlinePanel').onclick=e=>{const b=e.target.closest('button[data-action]');if(!b)return;const data={type:b.dataset.action};if(b.dataset.seat!==undefined)data.seat=+b.dataset.seat;if(b.dataset.kind)data.kind=b.dataset.kind;if(data.type==='name'||data.type==='claim')data.name=$('remoteName').value||(data.type==='claim'&&G.players[data.seat].kind==='Human'?G.players[data.seat].name:'');if(data.type==='size')data.size=+$('remoteSize').value;$('onlineError').textContent='';sendAction(data)};
 $('onlinePanel').onchange=e=>{if(e.target.classList.contains('remoteColor'))sendAction({type:'color',team:+e.target.dataset.team,color:e.target.value})}}
 seats=['Human','Normal'];newGame();
-if(window.ONLINE){const events=new EventSource('events?room='+encodeURIComponent(room));events.onmessage=e=>{const d=JSON.parse(e.data);ready=true;({G,start,avs,online}=d);seat=online.seat;$('seatStatus').textContent=seat<0?'Spectating':'Playing as '+G.players[seat].name;hist=[];sel=null;render();remotePanel();armWarning();if(seat<0&&!online.started&&!$('onlineDialog').open)$('onlineDialog').showModal()};events.onerror=()=>{$('msg').textContent='Connection lost. Reconnecting…'}}
+if(window.ONLINE){const events=new EventSource('events?room='+encodeURIComponent(room));events.onmessage=e=>{const d=JSON.parse(e.data);ready=true;({G,start,avs,online}=d);seat=online.seat;$('seatStatus').textContent=(online.name?online.name+' · ':'')+(seat<0?'Spectating':'Playing as '+G.players[seat].name);hist=[];sel=null;render();remotePanel();armWarning();if(online.started&&$('gameSetup').open)$('gameSetup').close();if(online.started&&online.deadline===null&&G.over==null&&G.players[G.turn].kind==='Human')$('msg').textContent='Waiting for '+G.players[G.turn].name+' to claim their seat.';if(!online.started&&online.creator&&!online.claimed.some(Boolean)&&!$('gameSetup').open&&!$('onlineDialog').open)openGameSetup();else if(seat<0&&!online.creator&&!onlinePrompted){onlinePrompted=true;$('onlineDialog').showModal()}};events.onerror=()=>{$('msg').textContent='Connection lost. Reconnecting…'}}
 </script>
