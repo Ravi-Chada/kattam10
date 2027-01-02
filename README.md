@@ -4,10 +4,12 @@ A strategy race game for two teams, with 10 shared pieces per team and 1–5 pla
 
 ## Quick summary
 
+**Board orientation:** Red starts at the top-left and moves toward the left spiral; Green starts at the top-right and moves toward the right spiral. Each team finishes in the colored home area at the bottom.
+
 - **Roll:** Two stick dice show 0–3 each; add the values, or use 12 when both show zero.
-- **Launch:** Roll 1 to earn a cape. With a cape, 1 or 5 brings a piece onto the board. Players must launch at least one piece for every teammate.
-- **Race:** Move pieces around the outer track. `✕` squares are safe; on unsafe squares, lone opponents can be captured once the team has launched all 10 pieces.
-- **Earn a bow:** Capture an opposing piece to earn a bow and unlock the inner spiral.
+- **Launch:** Roll 1 to earn the **🦸 Cape**. With a cape, 1 or 5 brings a piece onto the board. Players must launch at least one piece for every teammate.
+- **Race:** Move pieces around the outer track. **✕ Safe boxes** protect both teams; on unsafe squares, lone opponents can be captured once the team has launched all 10 pieces.
+- **Earn a bow:** Capture an opposing piece to earn the **🏹 Bow** and unlock the inner spiral.
 - **Build groups:** Collect pieces in the inner path as groups of 4, 2, 2, 1, and 1. A group moves in steps equal to the roll divided by the group size.
 - **Capture in the inner path:** Equal groups capture when they land exactly on each other. A larger group captures a smaller group by landing on or passing it.
 - **Win:** Use exact rolls to finish each piece, and bring all 10 pieces home before the opposing team.
@@ -37,17 +39,17 @@ The current rules and implementation of the game work as follows.
 - Two sticks each show **0–3**. Add their values; two zeros count as **12**.
 - Rolling **1, 5, 6, or 12** earns another roll. Each capture also earns another roll.
 - Before earning a cape, three 5s rolled in the same turn become one 1, which grants a cape but does not itself grant an extra roll.
-- A player must roll a **1** to earn their cape before they can move.
+- A player must roll a **1** to earn their **🦸 cape** before they can move.
 - Once they have a cape, a **1 or 5** can bring a piece onto the board.
 - Every teammate must launch at least one previously unlaunched piece. The game reserves pieces as necessary to make this possible.
 
 ### Outer track and captures
 
-- Pieces move forward by the value of the roll. ✕ squares are safe and can be shared by both teams.
+- Pieces move forward by the value of the roll. **✕ squares are safe** and can be shared by both teams.
 - Outside safe squares, two or more opposing pieces block a landing.
 - Until a team has launched all 10 pieces, it cannot land on an opponent outside safe squares.
 - Once all 10 have launched, landing on a lone opponent on an unsafe square sends that piece back to start. A previously launched piece remains marked as launched when sent back.
-- A player’s first capture earns that player a **bow**. Without one, their pieces continue looping rather than entering the inner path.
+- A player’s first capture earns that player a **🏹 bow**. Without one, their pieces continue looping rather than entering the inner path.
 - Entry into the spiral from the outer track requires an exact roll. A piece 2 steps away can enter with a 2, not a 3; a roll cannot split its steps between pieces.
 
 ### Inner path
