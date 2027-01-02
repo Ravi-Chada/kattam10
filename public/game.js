@@ -38,7 +38,7 @@ else{const g=T.groups[m.g],n=g.ids.length;g.d=m.to;
 E.groups=E.groups.filter(e=>{const z=e.ids.length,hit=e.d>=1&&e.d<=5&&((n==z&&m.to==e.d)||(n>z&&m.from<=e.d&&m.to>=e.d));if(!hit)return true;e.ids.forEach(i=>E.pos[i]=-1);E.queue.push(z);E.queue.sort((a,b)=>b-a);k++;return false});
 hold(S,t,g);
 if(m.to==18){g.ids.forEach(i=>T.pos[i]='f');T.groups.splice(m.g,1)}}
-if(k){P.spear=true;S.rolls+=k}launch(S,t);if(T.pos.every(p=>p=='f'))S.over=t;return k}
+if(k){P.spear=true;S.rolls+=k}launch(S,t);if(T.pos.every(p=>p=='f')&&S.pool.length===0)S.over=t;return k}
 function score(S,t){let v=0;for(const s of[0,1]){const T=S.teams[s];let x=T.out.filter(Boolean).length*25;T.pos.forEach(p=>x+=p=='f'?150:p=='c'?70:typeof p=='number'&&p>=0?12+p*.7:0);T.groups.forEach(g=>x+=g.ids.length*(75+g.d*3));v+=s==t?x:-x}
 S.players.forEach(p=>{if(p.spear)v+=p.team==t?30:-30});return v}
 function risk(S,t){let v=0;const at=(s)=>S.teams[s].pos.filter(p=>typeof p=='number'&&p>=0).map(p=>outer(s,p));const mine=at(t),foe=S.teams[1-t].pos.filter(p=>p>=0&&typeof p=='number');

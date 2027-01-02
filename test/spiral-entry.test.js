@@ -54,3 +54,17 @@ test('without a bow, an overshooting move continues around the outer loop', () =
   apply(S, m);
   assert.equal(S.teams[0].pos[0], 13);
 });
+
+test('the last piece does not win while another roll remains unused', () => {
+  const S = state();
+  S.pool = [5, 3];
+  S.teams[0].pos = Array(10).fill('f');
+  S.teams[0].pos[9] = 'g';
+  S.teams[0].groups = [{ids: [9], d: 15}];
+  const m = moves(S, 3).find(m => m.g === 0);
+  assert.ok(m);
+  apply(S, m);
+  assert.equal(S.pool.length, 1);
+  assert.equal(S.teams[0].pos.filter(p => p === 'f').length, 10);
+  assert.equal(S.over, null);
+});
