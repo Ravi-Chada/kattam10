@@ -9,7 +9,7 @@ const page = source.replace('<script>', '<script>window.ONLINE=1</script>\n<scri
 const rooms = new Map();
 const colors = ['Red', 'Green', 'Blue', 'Purple', 'Orange', 'Pink'];
 const token = () => crypto.randomBytes(24).toString('base64url');
-const cleanName = name => typeof name === 'string' ? name.replace(/[<>&"']/g, '').trim().slice(0, 20) : '';
+const cleanName = (name, max = 20) => typeof name === 'string' ? name.replace(/[<>&"']/g, '').trim().slice(0, max) : '';
 class ActionError extends Error {}
 
 function engine(n) {
@@ -22,7 +22,8 @@ function engine(n) {
       undo:()=>{G=hist.pop();sel=null},
       legal:r=>moves(G,r), plan:()=>plan(G,false),
       editPlayer:(i,values)=>[G,start,...hist].forEach(s=>Object.assign(s.players[i],values)),
-      editColor:(i,color)=>[G,start,...hist].forEach(s=>s.colors[i]=color)
+      editColor:(i,color)=>[G,start,...hist].forEach(s=>s.colors[i]=color),
+      editTeam:(i,name)=>[G,start,...hist].forEach(s=>s.tn[i]=name)
     };`, context);
   return context.game;
 }
@@ -31,7 +32,7 @@ function newRoom(creator) {
   const game = engine(1);
   return {
     creator, game, seats: Array(2).fill(null), leaders: [null, null], pending: [null, null],
-    started: false, deadline: null, botAt: 0, clients: new Set()
+    name: '', started: false, deadline: null, botAt: 0, clients: new Set()
   };
 }
 
@@ -44,7 +45,7 @@ function info(room, session) {
   return {
     ...room.game.snapshot(),
     online: {
-      seat, creator: room.creator === session, started: room.started, canUndo: seat === G.turn && room.game.history() > 0,
+      seat, name: room.name, creator: room.creator === session, started: room.started, canUndo: seat === G.turn && room.game.history() > 0,
       deadline: room.deadline, serverTime: Date.now(), leaders: room.leaders,
       claimed: room.seats.map(Boolean),
       pending: room.pending.map(p => p && {seat: p.seat, name: p.name, approved: p.approved}),
@@ -61,7 +62,8 @@ function send(room) {
 }
 
 function startTurn(room) {
-  room.deadline = room.started && room.game.state().over == null ? Date.now() + 300000 : null;
+  const S = room.game.state();
+  room.deadline = room.started && S.over == null && (S.players[S.turn].kind !== 'Human' || room.seats[S.turn]) ? Date.now() + 300000 : null;
   room.botAt = Date.now() + 400;
 }
 
@@ -114,16 +116,40 @@ function action(room, session, data) {
 
   if (data.type === 'size') {
     if (room.started || room.creator !== session || room.seats.some(Boolean)) fail('Only the creator can change team size before seats are claimed.');
-    if (!Number.isInteger(data.size) || data.size < 1 || data.size > 3) fail('Choose one to three players per team.');
+    if (!Number.isInteger(data.size) || data.size < 1 || data.size > 5) fail('Choose one to five players per team.');
     room.game = engine(data.size);
     room.seats = Array(data.size * 2).fill(null);
     room.leaders = [null, null];
+  } else if (data.type === 'configure') {
+    if (room.started || room.creator !== session || room.seats.some(Boolean)) fail('Only the creator can set up an unclaimed game.');
+    const name = cleanName(data.name, 48);
+    if (!name || !Array.isArray(data.teams) || data.teams.length !== 2) fail('Enter a game name and two teams.');
+    const teams = data.teams;
+    if (teams.some(t => !t || !cleanName(t.name) || !colors.includes(t.color) || !Array.isArray(t.players) ||
+      t.players.length < 1 || t.players.length > 5 || t.players.some(p => !p || !cleanName(p.name) || !['Human', 'Normal'].includes(p.kind))) ||
+      teams[0].players.length !== teams[1].players.length || teams[0].color === teams[1].color) fail('Choose distinct colors and one to five named players per team.');
+    room.game = engine(teams[0].players.length);
+    room.seats = Array(teams[0].players.length * 2).fill(null);
+    room.leaders = [null, null];
+    room.name = name;
+    teams.forEach((t, team) => {
+      room.game.editTeam(team, cleanName(t.name));
+      room.game.editColor(team, t.color);
+      t.players.forEach((p, index) => room.game.editPlayer(index * 2 + team, {name: cleanName(p.name), kind: p.kind}));
+    });
+    const firstHuman = room.game.state().players.findIndex(p => p.kind === 'Human');
+    if (firstHuman >= 0) assign(room, firstHuman, session, room.game.state().players[firstHuman].name);
+    room.started = true;
+    startTurn(room);
   } else if (data.type === 'claim') {
     const name = cleanName(data.name);
     if (!validSeat || !name || seat !== -1 || room.pending.some(p => p && p.session === session)) fail('Choose an available seat and enter your name.');
     if (!room.started) {
       if (room.seats[data.seat]) fail('That seat is already claimed.');
       assign(room, data.seat, session, name);
+    } else if (!room.seats[data.seat] && S.players[data.seat].kind === 'Human') {
+      assign(room, data.seat, session, name);
+      if (data.seat === S.turn && room.deadline === null) startTurn(room);
     } else {
       if (S.teams.some(t => t.out.every(Boolean))) fail('Joining has closed because a team launched all its pieces.');
       if (S.players[data.seat].kind === 'Human' || room.pending[team]) fail('That computer seat is unavailable.');
@@ -183,7 +209,7 @@ function tick() {
   for (const room of rooms.values()) {
     if (!room.started || room.game.state().over != null) continue;
     const g = room.game, S = g.state(), now = Date.now();
-    if (room.deadline <= now && S.players[S.turn].kind === 'Human') {
+    if (room.deadline !== null && room.deadline <= now && S.players[S.turn].kind === 'Human') {
       g.forfeit();
       startTurn(room);
       send(room);

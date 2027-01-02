@@ -31,10 +31,12 @@ summary{cursor:pointer;font-weight:700}#log{max-height:170px;overflow:auto;font-
 @media(max-width:500px){.col{width:52px}.pl i{width:36px;height:36px;font-size:14px}.pl.on i{width:50px;height:50px;font-size:21px}.pl.on.cape::before{width:52px;height:42px;top:24px}.pl.cape::before{width:46px}}
 #s text{font:700 .5px system-ui;text-anchor:middle;dominant-baseline:central;fill:#3b2352}
 main{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,620px) minmax(180px,260px);grid-template-areas:"r b g" "l l l";gap:8px;align-items:start}
-#sd0{grid-area:r}#sd1{grid-area:g}#s{grid-area:b;width:100%;height:min(125vw,76vh)}nav{grid-area:n;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+#teamColumn0{grid-area:r}#teamColumn1{grid-area:g}#s{grid-area:b;width:100%;height:min(125vw,76vh)}nav{grid-area:n;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
 .side{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--a);border-radius:12px;padding:8px;min-width:0}#sd1{border-top-color:var(--b)}
 .side .col{flex-direction:row;flex-wrap:wrap;width:auto;justify-content:center;gap:10px;min-height:96px}
-#play{width:100%;border:0;padding:4px 0;background:none;position:static;box-shadow:none;text-align:center}#dice svg{width:46%!important}
+#play{width:100%;border:0;padding:4px 0;background:none;position:static;box-shadow:none;text-align:center}
+#dice{flex-direction:column;align-items:center;gap:4px;padding:8px 0}#dice svg{width:90%;max-width:160px;transform:rotate(-9deg);filter:drop-shadow(1px 3px 2px #0008)}
+#dice svg.rolling{animation:roll-stick .35s}@keyframes roll-stick{from{transform:rotate(-9deg) rotateX(180deg)}to{transform:rotate(-9deg) rotateX(0)}}
 .log{max-height:130px;overflow:auto;font-size:12px;border-top:1px solid var(--line);margin-top:6px}
 nav button{font-size:20px;width:46px;height:46px;padding:0}
 #slide{position:relative;width:230px;height:48px;border:1px solid var(--line);border-radius:24px;background:var(--card);display:flex;align-items:center;justify-content:center;padding-left:34px;font-size:13px;touch-action:none}
@@ -43,10 +45,18 @@ nav button{font-size:20px;width:46px;height:46px;padding:0}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:95vw}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"b b" "r g" "l l";gap:8px}#s{height:min(125vw,54vh)}}
 #lb{grid-area:l}#key{grid-area:k}.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;min-width:0}#lb .log{max-height:180px;border:0}.d{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px;vertical-align:middle;text-align:center;font:10px/14px system-ui;color:#000}s{opacity:.5}
-.side{display:flex;flex-direction:column}.side .log{order:1}
+.side{display:flex;flex-direction:column}.team-column{min-width:0}.team-column .log{margin-top:32px}.team-column .log:empty{display:none}
 nav{padding:6px 10px;position:relative;z-index:5}#key summary{cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:11px 12px}#key .box{position:absolute;right:10px;top:100%;line-height:1.9;box-shadow:0 8px 24px #0005}#key{width:auto;padding:0;border:0;background:none}
 #net:not(:empty){flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+#whatsapp{display:inline-flex;align-items:center;min-height:46px;padding:0 12px;margin:2px;color:var(--ink);background:var(--card);border:1px solid #d4af37;border-radius:10px;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px #d4af3766;text-decoration:none}
+#whatsapp[hidden]{display:none}
 #lb{width:auto;justify-self:stretch}
+#gameSetup{width:min(900px,95vw);max-height:90vh;overflow:auto}
+.setup-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.setup-team{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px}
+.setup-team label{display:block;margin:6px 0}.setup-team input{max-width:100%}
+.setup-player{display:flex;flex-wrap:wrap;align-items:center;margin:6px 0}.setup-player input{min-width:0;flex:1}
+@media(max-width:600px){.setup-teams{grid-template-columns:1fr}}
 /* royal theme, same in light and dark */
 :root:root:root{--bg:#3a0a18;--card:#4e1022;--ink:#f8ecc8;--line:#b8912f;--a:#e0243f;--b:#14a86b;--go:#8a6410;color-scheme:dark}
 body{background:radial-gradient(circle at 50% 0,#6e1a32,#2a0611 70%) fixed,#2a0611}
@@ -57,19 +67,27 @@ h1{font-size:32px;font-weight:800;color:#f2d479;letter-spacing:.14em;text-shadow
 #s{background:#f6e9c6;border:10px double #d4af37;box-shadow:0 12px 34px #000a}
 #s text{font-family:Cinzel,Georgia,serif;fill:#5a0f1f}
 #ctl button:first-of-type,#go,#slide #knob{background:linear-gradient(#f7dc80,#b8891f);color:#3a0a18;border-color:#fff0b0}
-#dice rect{fill:#f6e9c6;stroke:#d4af37}#dice circle{fill:#6e1423}
 .pl i{border-color:#e8c15a}.pl.cape::before{background:linear-gradient(#7b2ff2,#3d127a)}
 </style>
 <h1>👑 Kattam 10 👑</h1>
 <nav><label id="speed" hidden>🐢 <input id="spd" type="range" min="1" max="5" value="3" aria-label="Computer speed"> 🐇</label><div id="slide"><button id="knob" aria-label="Slide for new game">🎲</button><span>Slide for new game ›</span></div>
 <button id="zi" title="Zoom in" aria-label="Zoom in">➕</button><button id="zo" title="Zoom out" aria-label="Zoom out">➖</button><button id="zr" title="Reset view" aria-label="Reset view">🎯</button><button id="mute" title="Sound" aria-label="Sound">🔊</button><button onclick="rules.showModal()" title="Rules" aria-label="Rules">❓</button><button id="who2" title="Players and names" style="width:auto;padding:0 12px;font-size:15px">👥 Players &amp; names</button><button id="onlineButton" hidden style="width:auto;padding:0 12px;font-size:15px">👥 Online players</button><div id="net"></div><details id="key"><summary>🗝️ Key</summary><div class="box"><div><i class="d" style="background:var(--a)"></i><i class="d" style="background:var(--b)"></i> Team pieces</div><div><i class="d" style="background:#888;box-shadow:inset 0 0 0 4px #888,inset 0 0 0 7px #fff"></i> White centre: launched</div><div><i class="d" style="border:3px solid #facc15"></i> Gold ring: can move</div><div><i class="d" style="border:3px solid #3b2352"></i> Dark ring: inner group</div><div><i class="d" style="background:#1d4ed8"></i> Blue number: move there</div><div><i class="d" style="background:#e6bd4f;border-radius:2px">✕</i> Safe box</div><div>🦸 Cape: rolled a 1 · 🏹 Made a kill</div></div></details></nav>
 <main>
-<section class="side" id="sd0"><div class="col" id="p0"></div><div id="t0"></div><div id="a0"><div id="play"><h3 id="who"></h3><div id="dice"></div><div id="ctl"></div><p id="msg" aria-live="polite"></p></div></div><div class="log" id="log0" aria-label="Team move log" style="order:1"></div></section>
+<section class="team-column" id="teamColumn0"><div class="side" id="sd0"><div class="col" id="p0"></div><div id="t0"></div><div id="a0"><div id="play"><h3 id="who"></h3><div id="dice"></div><div id="ctl"></div><p id="msg" aria-live="polite"></p></div></div></div><div class="box log" id="log0" aria-label="Team move log"></div></section>
 <svg id="s" role="img" aria-label="Kattam 10 board. Drag to move."></svg>
-<section class="side" id="sd1"><div class="col" id="p1"></div><div id="t1"></div><div id="a1"></div><div class="log" id="log1" aria-label="Team move log" style="order:1"></div></section>
+<section class="team-column" id="teamColumn1"><div class="side" id="sd1"><div class="col" id="p1"></div><div id="t1"></div><div id="a1"></div></div><div class="box log" id="log1" aria-label="Team move log"></div></section>
 <details class="box" id="lb"><summary>📜 Review all moves <small>(<s>struck</s> = used)</small></summary><div class="log" id="log"></div></details>
 
-<dialog id="setup"><p>Team names <input id="tn0" size="9" maxlength="14"> <input id="tn1" size="9" maxlength="14"></p><p>Piece colors <select id="color0" aria-label="First team piece color"></select> <select id="color1" aria-label="Second team piece color"></select></p>Players per team <select id="n"><option>1<option>2<option>3</select><div id="seats"></div><p id="hint" role="status"></p><button id="save">Save names and colors</button><button id="go">Start new game</button><button onclick="setup.close()">Cancel</button></dialog>
+<dialog id="setup"><p>Team names <input id="tn0" size="9" maxlength="14"> <input id="tn1" size="9" maxlength="14"></p><p>Piece colors <select id="color0" aria-label="First team piece color"></select> <select id="color1" aria-label="Second team piece color"></select></p>Players per team <select id="n"><option>1<option>2<option>3<option>4<option>5</select><div id="seats"></div><p id="hint" role="status"></p><button id="save">Save names and colors</button><button id="go">Start new game</button><button onclick="setup.close()">Cancel</button></dialog>
+<dialog id="gameSetup">
+<h2>Start a game</h2>
+<label>Game name <input id="gameName" maxlength="48" required></label>
+<label>Players per team <select id="setupSize"><option>1<option>2<option>3<option>4<option>5</select></label>
+<div class="setup-teams" id="setupTeams"></div>
+<p>The first human seat belongs to you. Share the room link after starting so others can claim their human seats. A turn waits until its player joins.</p>
+<p id="setupError" role="alert"></p>
+<button id="startConfigured">Start game</button>
+</dialog>
 <dialog id="onlineDialog"><h2>Online players</h2><p>Share the room link with players. Each player claims their own seat on their own device.</p><div id="onlinePanel"></div><p id="onlineError" role="alert"></p><button onclick="onlineDialog.close()">Close</button></dialog>
 </main>
 <dialog id="rules" style="max-width:520px;background:var(--board);color:var(--ink)">
@@ -119,7 +137,12 @@ $('s').innerHTML=h;
 pick=id=>{if(id.startsWith('go:'))return play(targets[+id.slice(3)]);const ms=all.filter(m=>idOf(m)==id);if(!ms.length)return;if(ms.length==1)return play(ms[0]);sel=sel==id?null:id;render()};
 [0,1].forEach(k=>$('p'+k).innerHTML=G.players.map((P,i)=>P.team!=k?'':`<div class="pl${i==G.turn&&G.over==null?' on':''}${P.cape?' cape':''}${P.spear?' bow':''}" style="--c:${COL[k]}" title="${P.name}"><i>${avs[i]||initials(P.name)}</i><span>${P.name}${P.spear?' 🏹':''}</span></div>`).join(''));
 $('who').textContent=G.over!=null?NAME[G.over]+' team wins':player().name+' ('+player().kind+')';$('who').style.color=COL[G.over??t];
-$('dice').innerHTML=(G.dice||[0,0]).map(d=>`<svg viewBox="0 0 120 26" style="width:140px;margin:2px;${anim?'animation:r .35s':''}"><rect width="120" height="26" rx="8" fill="none" stroke="var(--line)" stroke-width="2"/>${[...Array(d)].map((_,i)=>`<circle cx="${60+(i-(d-1)/2)*24}" cy="13" r="6" fill="var(--ink)"/>`).join('')}</svg>`).join('')+'<style>@keyframes r{from{transform:rotateX(180deg)}}</style>';
+$('dice').innerHTML=(G.dice||[0,0]).map((d,n)=>`<svg viewBox="0 0 180 40" role="img" aria-label="Stick ${n+1}: ${G.dice?d:'not rolled'}"${anim?' class="rolling"':''}>
+<defs><linearGradient id="brass${n}" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#f2e4ae"/><stop offset=".25" stop-color="#c5b27b"/><stop offset=".6" stop-color="#a28d58"/><stop offset="1" stop-color="#67552f"/></linearGradient><radialGradient id="pit${n}" cx=".35" cy=".3" r=".7"><stop stop-color="#c6af71"/><stop offset=".45" stop-color="#6b572e"/><stop offset="1" stop-color="#302613"/></radialGradient></defs>
+<path d="M22 9L12 8 2 20 12 32 22 31M158 9l10-1 10 12-10 12-10-1" fill="url(#brass${n})" stroke="#514122" stroke-width="1.5"/>
+<path d="M2 20l10-12 3 12-3 12zM178 20L168 8l-3 12 3 12z" fill="#6a5932"/><path d="M12 8l10 1v22l-10 1 3-12zM168 8l-10 1v22l10 1-3-12z" fill="#9e8a56" stroke="#514122" stroke-width="1"/>
+<path d="M22 6h136v28H22z" fill="url(#brass${n})" stroke="#594820" stroke-width="1.5"/><path d="M24 8h132M24 31h132" fill="none" stroke="#f4e3a9" stroke-opacity=".5" stroke-width="1"/>
+${[...Array(d)].map((_,i)=>`<circle cx="${90+(i-(d-1)/2)*32}" cy="20" r="7" fill="url(#pit${n})" stroke="#786438" stroke-width="1"/><path d="M${85+(i-(d-1)/2)*32} 18q3-4 8-2" fill="none" stroke="#e4d3a0" stroke-opacity=".55" stroke-width=".8"/>`).join('')}</svg>`).join('');
 const c=$('ctl');c.innerHTML=`<div>Rolls: ${G.cur!=null?rolls(G.log[G.cur].r,G.pool):'none yet'}</div>`;
 const lines=G.log.map((e,i)=>({t:e.t,h:`<div style="color:${COL[e.t]}">${e.n}: ${rolls(e.r,i===G.cur?G.pool:e.left||[])} ${e.notes.join(', ')}</div>`})).reverse();
 $('log').innerHTML=lines.map(x=>x.h).join('');[0,1].forEach(k=>$('log'+k).innerHTML=lines.filter(x=>x.t==k).slice(0,8).map(x=>x.h).join(''));
@@ -144,31 +167,37 @@ $('save').onclick=()=>{const c=chosenColors();if(!c)return;colors=c;teamNames();
 [G,start,...hist].forEach(x=>{x.tn=[...NAME];x.colors=[...colors];x.players.forEach((P,i)=>P.name=q[i]||NAME[i%2]+' '+((i>>1)+1))});$('setup').close();render()};
 $('go').onclick=()=>{const c=chosenColors();if(!c)return;colors=c;teamNames();$('setup').close();names=[...$('seats').querySelectorAll('input')].map(e=>e.value.replace(/[<>&"]/g,'').trim());seats=[...$('seats').querySelectorAll('.kind')].map(e=>e.value);avs=[...$('seats').querySelectorAll('.av')].map(e=>e.value);newGame()};
 $('mute').onclick=e=>{mute=!mute;e.target.textContent=mute?'🔇':'🔊'};
-let ready=!window.ONLINE,seat=-1,room,online=null,warningTimer,warningDeadline=null;
+let ready=!window.ONLINE,seat=-1,room,online=null,warningTimer,warningDeadline=null,onlinePrompted=false;
 function mine(){return !window.ONLINE||seat>=0&&G.turn==seat}
 function sync(){}
-async function sendAction(data){try{const response=await fetch('action?room='+encodeURIComponent(room),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!response.ok){const message=await response.text();$('onlineError').textContent=message;$('msg').textContent=message}}catch(e){$('onlineError').textContent='Connection failed. Please try again.';$('msg').textContent=$('onlineError').textContent}}
+async function sendAction(data){try{const response=await fetch('action?room='+encodeURIComponent(room),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!response.ok){const message=await response.text();$('onlineError').textContent=message;$('setupError').textContent=message;$('msg').textContent=message;return false}return true}catch(e){$('onlineError').textContent='Connection failed. Please try again.';$('setupError').textContent=$('onlineError').textContent;$('msg').textContent=$('onlineError').textContent;return false}}
+function suggestedName(){const d=new Date(),day=d.toLocaleDateString('en-US',{weekday:'long'}),month=d.toLocaleDateString('en-US',{month:'short'}),hour=d.getHours();return `${day}_${month}_${d.getDate()}_${hour%12||12}${hour<12?'AM':'PM'}_${Math.random().toString(36).slice(2,8).padEnd(6,'0')}`}
+function setupPlayers(){const count=+$('setupSize').value;document.querySelectorAll('.setup-team').forEach((team,t)=>{const container=team.querySelector('.setup-players');while(container.children.length>count)container.lastElementChild.remove();while(container.children.length<count){const i=container.children.length+1,row=document.createElement('div');row.className='setup-player';row.innerHTML=`<input maxlength="20" aria-label="Team ${t+1} player ${i} name" value="${t?'Green':'Red'} ${i}"><select aria-label="Team ${t+1} player ${i} controller"><option value="Human">Human</option><option value="Normal">Computer</option></select>`;container.append(row)}})}
+function openGameSetup(){$('gameName').value=suggestedName();$('setupTeams').innerHTML=[0,1].map(t=>`<section class="setup-team"><h3>Team ${t+1}</h3><label>Team name <input class="setup-team-name" maxlength="20" value="${t?'Green':'Red'}"></label><label>Color choice <select class="setup-color">${Object.keys(COLORS).map(c=>`<option ${c===(t?'Green':'Red')?'selected':''}>${c}</option>`).join('')}</select></label><div class="setup-players"></div></section>`).join('');setupPlayers();$('gameSetup').showModal()}
+$('setupSize').onchange=setupPlayers;
+$('gameSetup').oncancel=e=>e.preventDefault();
+$('startConfigured').onclick=async()=>{const teams=[...document.querySelectorAll('.setup-team')].map(team=>({name:team.querySelector('.setup-team-name').value,color:team.querySelector('.setup-color').value,players:[...team.querySelectorAll('.setup-player')].map(row=>({name:row.querySelector('input').value,kind:row.querySelector('select').value}))}));$('setupError').textContent='';$('startConfigured').disabled=true;const ok=await sendAction({type:'configure',name:$('gameName').value,teams});$('startConfigured').disabled=false;if(ok&&$('gameSetup').open)$('gameSetup').close()};
 function remotePanel(){if(!online)return;const name=$('remoteName')?.value||(seat>=0?G.players[seat].name:''),lead=t=>seat>=0&&online.leaders[t]===seat;
 let h=`<label>Your name <input id="remoteName" maxlength="20"></label> ${seat>=0?'<button data-action="name">Save my name</button>':''}`;
-if(online.creator&&!online.started&&!online.claimed.some(Boolean))h+=`<p>Players per team <select id="remoteSize">${[1,2,3].map(n=>`<option ${n===G.players.length/2?'selected':''}>${n}</option>`).join('')}</select> <button data-action="size">Set</button></p>`;
+if(online.creator&&!online.started&&!online.claimed.some(Boolean))h+=`<p>Players per team <select id="remoteSize">${[1,2,3,4,5].map(n=>`<option ${n===G.players.length/2?'selected':''}>${n}</option>`).join('')}</select> <button data-action="size">Set</button></p>`;
 if(online.creator&&!online.started)h+='<button data-action="start">Start game</button>';
 for(let t=0;t<2;t++){h+=`<h3>${NAME[t]}</h3>`;if(lead(t))h+=`<label>Piece color <select data-team="${t}" class="remoteColor">${Object.keys(COLORS).map(c=>`<option ${c===G.colors[t]?'selected':''}>${c}</option>`).join('')}</select></label>`;
-G.players.forEach((p,i)=>{if(p.team!==t)return;h+=`<div>${p.name} (${p.kind==='Human'?'player':'computer'}${online.leaders[t]===i?', leader':''})`;
-if(seat<0&&!online.waiting&&(!online.started&&!online.claimed[i]||online.started&&!online.closed&&p.kind!=='Human'))h+=` <button data-action="claim" data-seat="${i}">${online.started?'Request seat':'Claim seat'}</button>`;
+G.players.forEach((p,i)=>{if(p.team!==t)return;h+=`<div>${p.name} (${p.kind==='Human'?(online.claimed[i]?'player':'open human seat'):'computer'}${online.leaders[t]===i?', leader':''})`;
+if(seat<0&&!online.waiting&&(!online.started&&!online.claimed[i]||online.started&&(!online.claimed[i]&&p.kind==='Human'||!online.closed&&p.kind!=='Human')))h+=` <button data-action="claim" data-seat="${i}">${online.started&&p.kind!=='Human'?'Request seat':'Claim seat'}</button>`;
 if(lead(t)&&online.claimed[i]&&i!==seat)h+=` <button data-action="kind" data-seat="${i}" data-kind="${p.kind==='Human'?'Normal':'Human'}">Make ${p.kind==='Human'?'computer':'human'}</button>${p.kind==='Human'?` <button data-action="leader" data-seat="${i}">Make leader</button>`:''}`;
 return h+='</div>'});
 const p=online.pending[t];if(p)h+=`<p>${p.name} requests seat ${(p.seat>>1)+1}${p.approved?' (approved)':''}${lead(t)&&!p.approved?` <button data-action="approve" data-seat="${p.seat}">Approve</button>`:''}</p>`}
-if(online.waiting)h+='<p>Waiting for both teams and their leaders to approve.</p>';if(online.closed)h+='<p>Joining is closed: a team has launched all its pieces.</p>';
+if(online.waiting)h+='<p>Waiting for both teams and their leaders to approve.</p>';if(online.closed)h+='<p>Computer seat requests are closed: a team has launched all its pieces.</p>';
 $('onlinePanel').innerHTML=h;$('remoteName').value=name}
 function armWarning(){clearTimeout(warningTimer);if(!online?.started||seat!==G.turn||player().kind!=='Human'||!online.deadline||warningDeadline===online.deadline)return;
 const deadline=online.deadline;warningTimer=setTimeout(()=>{if(online?.deadline===deadline&&seat===G.turn){warningDeadline=deadline;beep(880);$('msg').textContent='Your turn has taken two minutes.'}},Math.max(0,deadline-online.serverTime-180000))}
 if(window.ONLINE){room=new URLSearchParams(location.search).get('room');$('slide').hidden=true;$('who2').hidden=true;$('onlineButton').hidden=false;
 document.addEventListener('pointerdown',()=>{if(mute)return;try{AC=AC||new AudioContext;if(AC.state==='suspended')AC.resume().catch(()=>{$('onlineError').textContent='Sound could not be enabled.'})}catch(e){$('onlineError').textContent='Sound is unavailable in this browser.'}});
 $('onlineButton').onclick=()=>{$('onlineError').textContent='';remotePanel();$('onlineDialog').showModal()};
-$('net').innerHTML='<span id="seatStatus"></span><button id="inv" style="width:auto;padding:0 12px;font-size:15px">Copy room link</button>';
-$('inv').onclick=()=>navigator.clipboard?navigator.clipboard.writeText(location.href):prompt('Room link',location.href);
-$('onlinePanel').onclick=e=>{const b=e.target.closest('button[data-action]');if(!b)return;const data={type:b.dataset.action};if(b.dataset.seat!==undefined)data.seat=+b.dataset.seat;if(b.dataset.kind)data.kind=b.dataset.kind;if(data.type==='name'||data.type==='claim')data.name=$('remoteName').value;if(data.type==='size')data.size=+$('remoteSize').value;$('onlineError').textContent='';sendAction(data)};
+$('net').innerHTML='<span id="seatStatus"></span><button id="inv" style="width:auto;padding:0 12px;font-size:15px">Copy room link</button><a id="whatsapp" target="_blank" rel="noopener noreferrer" hidden>Share on WhatsApp</a>';
+$('inv').onclick=async()=>{if(!navigator.clipboard){prompt('Room link',location.href);return}try{await navigator.clipboard.writeText(location.href);$('inv').textContent='Link copied'}catch(e){prompt('Copy room link',location.href)}};
+$('onlinePanel').onclick=e=>{const b=e.target.closest('button[data-action]');if(!b)return;const data={type:b.dataset.action};if(b.dataset.seat!==undefined)data.seat=+b.dataset.seat;if(b.dataset.kind)data.kind=b.dataset.kind;if(data.type==='name'||data.type==='claim')data.name=$('remoteName').value||(data.type==='claim'&&G.players[data.seat].kind==='Human'?G.players[data.seat].name:'');if(data.type==='size')data.size=+$('remoteSize').value;$('onlineError').textContent='';sendAction(data)};
 $('onlinePanel').onchange=e=>{if(e.target.classList.contains('remoteColor'))sendAction({type:'color',team:+e.target.dataset.team,color:e.target.value})}}
 seats=['Human','Normal'];newGame();
-if(window.ONLINE){const events=new EventSource('events?room='+encodeURIComponent(room));events.onmessage=e=>{const d=JSON.parse(e.data);ready=true;({G,start,avs,online}=d);seat=online.seat;$('seatStatus').textContent=seat<0?'Spectating':'Playing as '+G.players[seat].name;hist=[];sel=null;render();remotePanel();armWarning();if(seat<0&&!online.started&&!$('onlineDialog').open)$('onlineDialog').showModal()};events.onerror=()=>{$('msg').textContent='Connection lost. Reconnecting…'}}
+if(window.ONLINE){const events=new EventSource('events?room='+encodeURIComponent(room));events.onmessage=e=>{const d=JSON.parse(e.data);ready=true;({G,start,avs,online}=d);seat=online.seat;$('seatStatus').textContent=(online.name?online.name+' · ':'')+(seat<0?'Spectating':'Playing as '+G.players[seat].name);$('whatsapp').href='https://wa.me/?text='+encodeURIComponent(`Join my Kattam 10 game${online.name?' "'+online.name+'"':''}!\n${location.href}`);$('whatsapp').hidden=false;hist=[];sel=null;render();remotePanel();armWarning();if(online.started&&$('gameSetup').open)$('gameSetup').close();if(online.started&&online.deadline===null&&G.over==null&&G.players[G.turn].kind==='Human')$('msg').textContent='Waiting for '+G.players[G.turn].name+' to claim their seat.';if(!online.started&&online.creator&&!online.claimed.some(Boolean)&&!$('gameSetup').open&&!$('onlineDialog').open)openGameSetup();else if(seat<0&&!online.creator&&!onlinePrompted){onlinePrompted=true;$('onlineDialog').showModal()}};events.onerror=()=>{$('msg').textContent='Connection lost. Reconnecting…'}}
 </script>

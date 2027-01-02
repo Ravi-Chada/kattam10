@@ -6,7 +6,7 @@ current rules and implementation of the game works as follows.
 
 ### Teams and turns
 
-- Two teams, Red and Green, each have **10 shared pieces** and **1–3 players**. Seats can be human or computer-controlled.
+- Two teams, Red and Green, each have **10 shared pieces** and **1–5 players**. Seats can be human or computer-controlled.
 - Teams can choose distinct piece colors from red, green, blue, purple, orange and pink.
 - Players alternate between teams. Each player takes their own turn, but moves their team’s shared pieces.
 - On the first round, each player takes up to three consecutive turns. Rolling a 1 ends that player's opening turns after the current turn. Later rounds have one turn per player.
@@ -14,9 +14,9 @@ current rules and implementation of the game works as follows.
 
 ### Remote play
 
-- Start the server with `npm start` and share the room link. The creator sets the number of seats before players claim them and starts once the teams have equal numbers of players. Unclaimed seats are controlled by computers.
+- Start the server with `npm start` and open it at an address other players can reach. Choose the game name, equal team sizes, team names and colors, and each player's name and controller, then start the game. The creator owns the first human seat; other human players use the room link to claim their seats. Copy the link or use **Share on WhatsApp** to prepare an invitation. A turn waits for an unclaimed human seat rather than timing out. Computer seats play automatically.
 - Each player claims one seat using their own browser and can change only their own name. The first player to claim a seat on each team becomes its leader. Leaders can transfer leadership to a human teammate, change a claimed teammate between human and computer control, and choose their team color.
-- Players can request computer-controlled seats after the game starts. One request for each team is needed, and both team leaders must approve. Joining closes once either team has launched all ten pieces. New players inherit the seat's progress.
+- Players can request computer-controlled seats after the game starts. One request for each team is needed, and both team leaders must approve. Computer-seat requests close once either team has launched all ten pieces; unclaimed human seats remain available. New players inherit the seat's progress.
 - A human player's device plays a warning after two minutes on their turn. After five minutes, the turn is forfeited unless the leader has switched the seat to computer control. Browser sound requires interaction and may be muted.
 - Seat ownership is stored in a browser cookie; clearing it or using a different browser loses access to that seat. Rooms and games are kept in server memory and are lost when the server restarts. Use HTTPS for remote play.
 
